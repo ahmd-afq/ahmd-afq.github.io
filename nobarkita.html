@@ -1410,6 +1410,58 @@ window.addEventListener('pagehide', function(){
 })
 refreshDetect()
 renderQueue()
+
+  /* ================= beacon kehadiran (dipantau monitor.html) ================= */
+/* PENTING: PRES_APP & PRES_ROOM harus sama persis dengan yang ada di monitor.html */
+const PRES_APP = 'nobar-kita/presence-v1'
+const PRES_ROOM = 'nk-lobby-7f3k9q'
+let presRoom = null, presInfo = null, presSince = 0, presBusy = false
+function deviceLabel(){
+  const u = navigator.userAgent
+  let os = 'Lainnya'
+  if (/iPhone|iPad|iPod/.test(u)) os = 'iOS'
+  else if (/Android/.test(u)) os = 'Android'
+  else if (/Windows/.test(u)) os = 'Windows'
+  else if (/Mac OS X/.test(u)) os = 'macOS'
+  else if (/Linux/.test(u)) os = 'Linux'
+  let br = 'Browser'
+  if (/Edg\//.test(u)) br = 'Edge'
+  else if (/CriOS|Chrome\//.test(u)) br = 'Chrome'
+  else if (/FxiOS|Firefox\//.test(u)) br = 'Firefox'
+  else if (/Safari\//.test(u)) br = 'Safari'
+  return os + ' · ' + br
+}
+function presPayload(){
+  const vid = current ? (titleCache[current.src.key] || current.src.label || '') : ''
+  return {role:'viewer', v:3, name: myName || 'Anon', room: roomCode || '',
+    video: String(vid).slice(0,120), kind: current ? current.src.kind : '',
+    mic: !!micStream, device: deviceLabel(), since: presSince, at: Date.now()}
+}
+async function presStart(){
+  if (presBusy || presRoom || !roomCode || !myId) return
+  presBusy = true
+  try {
+    presSince = Date.now()
+    presRoom = joinRoom({appId: PRES_APP}, PRES_ROOM)
+    await presRoom.getSelf()
+    presInfo = presRoom.makeUserState('info', presPayload())
+    presRoom.onError(function(){})
+  } catch(e){ try{ if (presRoom) presRoom.leave() }catch(_){} presRoom = null; presInfo = null }
+  presBusy = false
+}
+setInterval(function(){
+  if (!roomCode) return
+  if (!presRoom){ presStart(); return }
+  if (presInfo){ try{ presInfo.set(presPayload()) }catch(e){} }
+}, 5000)
+window.addEventListener('pagehide', function(){
+  try{ if (presRoom) presRoom.leave() }catch(e){}
+})
+try {
+  const noteEl = document.querySelector('#landing .note')
+  if (noteEl) noteEl.innerHTML += '<br>ℹ️'
+} catch(e){}
+  
 </script>
 </body>
 </html>
