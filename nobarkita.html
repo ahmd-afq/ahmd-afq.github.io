@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141414">
-<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="NobarKita — nonton bareng tersinkron dari link apa pun, di semua browser. Tema Netflix, ambient light, reaksi emoji, up-next otomatis. Gratis, tanpa daftar.">
+<meta name="description" content="NobarKita — nonton bareng tersinkron dari link apa pun. Tema Netflix, ambient light, reaksi emoji, up-next otomatis. Gratis, tanpa daftar, semua device.">
 <title>NobarKita — Nonton Bareng dari Link Apa Pun</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍿</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,8 +101,6 @@ main{display:flex;flex-direction:column;gap:14px;padding:14px;max-width:1340px;m
 #ambient.off{opacity:0}
 #stage{position:relative;z-index:1;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;border:1px solid #333;box-shadow:0 18px 60px -18px rgba(0,0,0,.9)}
 @supports not (aspect-ratio: 16 / 9){#stage{height:56.25vw;max-height:72vh;min-height:220px}}
-#stage:fullscreen{aspect-ratio:auto;width:100vw;height:100vh;border-radius:0;border:none}
-#stage:-webkit-full-screen{aspect-ratio:auto;width:100vw;height:100vh;border-radius:0;border:none}
 #playerHost{position:absolute;inset:0}
 #playerHost video{background:#000;object-fit:contain}
 #stageEmpty{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;text-align:center;background:radial-gradient(600px 300px at 50% 20%,rgba(229,9,20,.1),transparent)}
@@ -210,7 +207,6 @@ main{flex-direction:row;align-items:flex-start}
 @media(max-width:560px){
 .brand{font-size:18px}
 .status span{display:none}
-#fsBtn{display:none}
 header{padding:8px 10px;gap:6px}
 header button{padding:8px 9px}
 main{padding:10px}
@@ -228,7 +224,7 @@ main{padding:10px}
   <div class="lights rise" style="--d:.05s"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="kicker rise" style="--d:.1s">NobarKita · Watch Party</div>
   <h1 class="rise" style="--d:.16s">Nonton bareng,<br><em>dari link apa pun.</em></h1>
-  <p class="sub rise" style="--d:.22s">Tempel link dari mana saja — playback tersinkron di semua device &amp; browser: Safari, Chrome, Firefox, Edge. Plus chat, voice chat, reaksi emoji &amp; ambient light. Tanpa daftar, tanpa server, terenkripsi P2P.</p>
+  <p class="sub rise" style="--d:.22s">Tempel link dari mana saja — playback tersinkron di semua device, plus chat, voice chat, reaksi emoji &amp; ambient light. Tanpa daftar, tanpa server, terenkripsi P2P.</p>
   <div class="srcs rise" style="--d:.28s">
     <span class="src" style="--c:#FF4E45"><i></i>YouTube</span>
     <span class="src" style="--c:#22D3EE"><i></i>Vimeo</span>
@@ -248,7 +244,7 @@ main{padding:10px}
       <input id="codeInput" maxlength="6" placeholder="KODE" autocapitalize="characters" autocomplete="off" aria-label="Kode room">
       <button id="joinBtn">Gabung</button>
     </div>
-    <p class="note">🎬 sinkron otomatis · 💬 chat · 🎙️ voice chat · 💡 ambient light<br>Untuk voice chat, buka lewat Safari/Chrome asli (browser bawaan WA/IG terbatas).<br>ℹ️ Nama, perangkat &amp; room kamu terlihat oleh admin pemantau.<br>Tips: Share → <b>Add to Home Screen</b> biar seperti aplikasi.</p>
+    <p class="note">🎬 sinkron otomatis · 💬 chat · 🎙️ voice chat · 💡 ambient light<br>Jalan di iPhone, Android, laptop &amp; tablet.<br>Tips: Safari → Share → <b>Add to Home Screen</b> biar seperti aplikasi.</p>
   </div>
   <div class="feats rise" style="--d:.42s"><span>🔁 Play/pause/seek bareng</span><span>⏭️ Up-next otomatis</span><span>❤️ Reaksi live</span><span>🆓 Gratis selamanya</span></div>
 </div>
@@ -260,7 +256,6 @@ main{padding:10px}
     <button id="roomPill" title="Salin link undangan">🔗 <span id="roomCode"></span></button>
     <div class="spacer"></div>
     <div id="count">👥 1</div>
-    <button id="fsBtn" title="Layar penuh">⛶</button>
     <button id="ambientBtn" title="Ambient light on/off" aria-label="Ambient light">💡</button>
     <button id="micBtn" title="Nyalakan / matikan mikrofon" aria-label="Mikrofon">🎤</button>
     <button id="shareBtn" title="Bagikan undangan" aria-label="Bagikan">📤</button>
@@ -291,8 +286,7 @@ main{padding:10px}
               <p id="errText"></p>
               <div class="row">
                 <a id="errOpen" href="#" target="_blank" rel="noopener">Buka asli ↗</a>
-                <button id="errProxy">🌐 Coba relay</button>
-                <button id="errDirect">Coba video langsung</button>
+                <button id="errDirect">Coba sebagai video langsung</button>
                 <button id="errClose">Tutup</button>
               </div>
             </div>
@@ -376,6 +370,7 @@ main{padding:10px}
 <script type="module">
 import {joinRoom} from 'https://esm.run/trystero@0.27.0'
 
+/* ================= util ================= */
 const $ = function(id){ return document.getElementById(id) }
 const clamp = function(v,a,b){ return Math.min(Math.max(v,a),b) }
 const HLS_CDN = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js'
@@ -410,34 +405,7 @@ function addMsg(name, text, cls){
 }
 function addSys(t){ addMsg('', t, 'sys') }
 
-/* RELAY: isi RELAY_URL dengan worker kamu agar link CORS ketat selalu jalan */
-const RELAY_URL = ''
-let proxyIdx = 0
-function proxyList(){
-  const list = []
-  if (RELAY_URL) list.push(function(x){ return RELAY_URL + encodeURIComponent(x) })
-  list.push(function(x){ return 'https://corsproxy.io/?url=' + encodeURIComponent(x) })
-  list.push(function(x){ return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(x) })
-  return list
-}
-function proxify(u){ const l = proxyList(); return l[proxyIdx % l.length](u) }
-function setReferrerFor(kind){
-  let m = document.querySelector('meta[name="referrer"]')
-  if (!m){ m = document.createElement('meta'); m.setAttribute('name','referrer'); document.head.appendChild(m) }
-  const direct = (kind === 'video' || kind === 'hls' || kind === 'dash')
-  m.setAttribute('content', direct ? 'no-referrer' : 'strict-origin-when-cross-origin')
-}
-function retryRelay(){
-  const s = $('errDirect')._src
-  if (!s || !s.url){ toast('Tidak ada sumber untuk dicoba ulang'); return }
-  if (s.kind !== 'hls' && s.kind !== 'video'){ toast('Relay hanya untuk link video langsung / HLS 🙏'); return }
-  proxyIdx++
-  hideStageError()
-  const t = Object.assign({}, s, {forceRelay:true, key: s.key + ':r' + proxyIdx})
-  toast('Mencoba relay #' + ((proxyIdx % proxyList().length) + 1) + '… bisa sedikit lambat')
-  playSource(t, 0, true)
-}
-
+/* ================= sumber video ================= */
 const PROVIDERS = {
   youtube:{name:'YouTube',color:'#FF4E45',letter:'Y',sync:true},
   vimeo:{name:'Vimeo',color:'#22D3EE',letter:'V',sync:true},
@@ -498,6 +466,7 @@ function parseSource(raw){
   return null
 }
 
+/* ================= pemuat SDK ================= */
 const scriptCache = {}
 function inject(src){
   if (scriptCache[src]) return scriptCache[src]
@@ -523,6 +492,7 @@ function ensureYT(){
   return ytPromise
 }
 
+/* ================= adapter pemain ================= */
 function adYouTube(src, host, startAt, autoplay, emit, fail, done){
   ensureYT().then(function(){
     const box = document.createElement('div'); box.className = 'fill'; host.appendChild(box)
@@ -646,111 +616,65 @@ function adTwitch(src, host, startAt, autoplay, emit, fail, done){
   }).catch(fail)
 }
 function adVideo(src, host, startAt, autoplay, emit, fail, done){
-  let hls = null, dash = null, v = null, settled = false, attempt = 0
-  const isHls = src.kind === 'hls', isDash = src.kind === 'dash', isLocal = src.kind === 'local'
-  const nativeHls = isHls && !src.forceRelay &&
-    document.createElement('video').canPlayType('application/vnd.apple.mpegurl') !== ''
-  const strategies = []
-  if (isLocal) strategies.push('direct')
-  else if (isDash) strategies.push('dash')
-  else if (isHls){
-    if (src.forceRelay) strategies.push('hls-relay')
-    else { if (nativeHls) strategies.push('native'); strategies.push('hls-direct', 'hls-relay') }
-  } else {
-    if (src.forceRelay) strategies.push('relay')
-    else strategies.push('direct', 'relay')
-  }
+  const v = document.createElement('video')
+  v.className = 'fill'; v.controls = true; v.playsInline = true
+  v.setAttribute('playsinline',''); v.preload = 'auto'
+  host.appendChild(v)
+  let hls = null, dash = null, settled = false
   const errMap = {
     1:'Pemutaran dibatalkan.',
     2:'Gagal jaringan — cek link & koneksi.',
     3:'File rusak atau formatnya tidak didukung perangkat ini.',
-    4:'Server video ini tidak mengizinkan videonya diputar dari website lain (CORS/hotlink). Bisa dibuka langsung ≠ bisa di-embed. Ketuk "🌐 Coba relay" untuk memutar lewat jalur perantara.'
+    4:'Link tidak bisa diputar langsung: bukan file video, diblokir CORS/hotlink, atau butuh login. Pakai link unduhan langsung (.mp4 / .m3u8) yang bisa diakses publik.'
   }
-  function cleanup(){
-    if (hls){ try{ hls.destroy() }catch(e){} hls = null }
-    if (dash){ try{ dash.reset() }catch(e){} dash = null }
-    if (v){ try{ v.pause() }catch(e){} try{ v.removeAttribute('src'); v.load() }catch(e){} try{ v.remove() }catch(e){} v = null }
-  }
-  function nextAttempt(reason){
-    if (settled){ emit('fatal', reason); return }
-    cleanup()
-    attempt++
-    if (attempt >= strategies.length){
-      fail(new Error(reason + ' · Semua cara otomatis sudah dicoba. Ketuk "🌐 Coba relay" untuk jalur lain, atau pasang relay pribadi agar stabil.'))
-      return
-    }
-    startAttempt()
-  }
-  function ready(){
-    if (settled || !v) return
+  v.addEventListener('error', function(){ fail(new Error(errMap[(v.error && v.error.code) || 4])) })
+  v.addEventListener('play', function(){ emit('play') })
+  v.addEventListener('pause', function(){ if (!v.ended) emit('pause') })
+  v.addEventListener('ended', function(){ emit('ended') })
+  v.addEventListener('seeked', function(){ emit('seek') })
+  const ready = function(){
+    if (settled) return
     settled = true
     if (startAt > 1){ try{ v.currentTime = startAt }catch(e){} }
     if (autoplay){ const pr = v.play(); if (pr && pr.catch) pr.catch(function(){}) }
-    const el = v
     done({
-      syncable:true, el:el,
-      play:function(){ const pr = el.play(); if (pr && pr.catch) pr.catch(function(){}) },
-      pause:function(){ el.pause() },
-      seek:function(t){ try{ el.currentTime = t }catch(e){} },
-      getTime:function(){ return el.currentTime || 0 },
-      getDuration:function(){ return isFinite(el.duration) ? el.duration : 0 },
-      isPlaying:function(){ return !el.paused && !el.ended },
-      destroy:function(){ settled = true; cleanup() }
+      syncable:true, el:v,
+      play:function(){ const pr = v.play(); if (pr && pr.catch) pr.catch(function(){}) },
+      pause:function(){ v.pause() },
+      seek:function(t){ try{ v.currentTime = t }catch(e){} },
+      getTime:function(){ return v.currentTime || 0 },
+      getDuration:function(){ return isFinite(v.duration) ? v.duration : 0 },
+      isPlaying:function(){ return !v.paused && !v.ended },
+      destroy:function(){
+        try{ v.pause() }catch(e){}
+        if (hls){ try{ hls.destroy() }catch(e){} }
+        if (dash){ try{ dash.reset() }catch(e){} }
+        try{ v.removeAttribute('src'); v.load() }catch(e){}
+      }
     })
   }
-  function makeVideo(mode){
-    v = document.createElement('video')
-    v.className = 'fill'; v.controls = true; v.playsInline = true
-    v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','')
-    v.setAttribute('referrerpolicy','no-referrer'); v.preload = 'auto'
-    if (mode === 'relay' || mode === 'hls-relay') v.crossOrigin = 'anonymous'
-    host.appendChild(v)
-    v.addEventListener('error', function(){ nextAttempt(errMap[(v.error && v.error.code) || 4]) })
-    v.addEventListener('play', function(){ emit('play') })
-    v.addEventListener('pause', function(){ if (!v.ended) emit('pause') })
-    v.addEventListener('ended', function(){ emit('ended') })
-    v.addEventListener('seeked', function(){ emit('seek') })
-    v.addEventListener('loadedmetadata', ready)
-  }
-  function startAttempt(){
-    const mode = strategies[attempt]
-    makeVideo(mode)
-    if (mode === 'native' || mode === 'direct'){ v.src = src.url; return }
-    if (mode === 'relay'){ toast('Diblokir server video — mencoba relay…'); v.src = proxify(src.url); return }
-    if (mode === 'dash'){
-      inject(DASH_CDN).then(function(){
-        if (!v) return
-        if (window.dashjs){
-          dash = window.dashjs.MediaPlayer().create()
-          dash.initialize(v, src.url, !!autoplay)
-          dash.on('error', function(){ nextAttempt('Stream DASH gagal dimuat') })
-        } else nextAttempt('Komponen DASH gagal dimuat')
-      }).catch(function(e){ nextAttempt(e.message || 'Gagal memuat komponen') })
-      return
-    }
-    const viaRelay = mode === 'hls-relay'
-    inject(HLS_CDN).then(function(){
-      if (!v) return
-      if (!(window.Hls && window.Hls.isSupported())){
-        nextAttempt('Browser ini tidak mendukung MSE untuk HLS')
-        return
-      }
-      if (viaRelay) toast('CORS terdeteksi — mencoba relay… (eksperimental)')
-      hls = new window.Hls({
-        maxBufferLength: 30,
-        manifestLoadingTimeOut: 15000, manifestLoadingMaxRetry: 1,
-        levelLoadingTimeOut: 15000, levelLoadingMaxRetry: 1,
-        fragLoadingTimeOut: 30000, fragLoadingMaxRetry: 2,
-        xhrSetup: viaRelay ? function(xhr, u){ xhr.open('GET', proxify(u), true) } : undefined
-      })
-      hls.on(window.Hls.Events.ERROR, function(ev, d){
-        if (d && d.fatal) nextAttempt('Stream HLS gagal (' + (d.details || d.type) + ')')
-      })
-      hls.loadSource(src.url)
-      hls.attachMedia(v)
-    }).catch(function(e){ nextAttempt(e.message || 'Gagal memuat komponen') })
-  }
-  startAttempt()
+  v.addEventListener('loadedmetadata', ready)
+  setTimeout(function(){ if (!settled && v.readyState > 0) ready() }, 9000)
+  if (src.kind === 'hls'){
+    if (v.canPlayType('application/vnd.apple.mpegurl')) v.src = src.url
+    else inject(HLS_CDN).then(function(){
+      if (window.Hls && window.Hls.isSupported()){
+        hls = new window.Hls({maxBufferLength:30})
+        hls.on(window.Hls.Events.ERROR, function(ev, d){
+          if (d && d.fatal) fail(new Error('Stream HLS gagal (' + (d.details || d.type) + ') — mungkin diblokir CORS atau offline.'))
+        })
+        hls.loadSource(src.url); hls.attachMedia(v)
+      } else fail(new Error('Browser ini tidak mendukung HLS.'))
+    }).catch(fail)
+  } else if (src.kind === 'dash'){
+    inject(DASH_CDN).then(function(){
+      if (window.dashjs){
+        dash = window.dashjs.MediaPlayer().create()
+        dash.initialize(v, src.url, !!autoplay)
+        dash.on('error', function(){ fail(new Error('Stream DASH gagal dimuat.')) })
+      } else fail(new Error('Komponen DASH gagal dimuat.'))
+    }).catch(fail)
+  } else v.src = src.url
 }
 function adEmbed(src, host, startAt, autoplay, emit, fail, done){
   const f = document.createElement('iframe')
@@ -785,6 +709,7 @@ function buildAdapter(src, host, startAt, autoplay, emit){
   })
 }
 
+/* ================= state & mesin sinkron ================= */
 let room = null, myId = '', myName = '', roomCode = ''
 let profile = null, playerState = null, queueState = null, chatAct = null, reactAct = null, upNextState = null
 let current = null, mountToken = 0, latest = null, upNextVal = null
@@ -864,7 +789,6 @@ function mountSource(src, startAt, autoplay){
   $('stageLoad').classList.remove('hidden')
   $('stageLoadTxt').textContent = 'Memuat ' + providerMeta(src.kind).name + '…'
   setNow(src)
-  setReferrerFor(src.kind)
   const emit = function(type, data){ if (token !== mountToken) return; onAdapterEvent(type, data) }
   const buildSrc = src.kind === 'local' ? Object.assign({}, src, {url: localBlobs[src.key]}) : src
   buildAdapter(buildSrc, $('playerHost'), startAt || 0, !!autoplay, emit).then(function(ad){
@@ -927,8 +851,9 @@ function onAdapterEvent(type, data){
   if (inSuppress()) return
   if (type === 'ended'){
     if (isLeader()){
-      if (queue.length && upNextState) upNextState.set({item: queue[0], at: Date.now() + 6000, by: myId})
-      else writeState(false)
+      if (queue.length && upNextState){
+        upNextState.set({item: queue[0], at: Date.now() + 6000, by: myId})
+      } else writeState(false)
     }
     return
   }
@@ -1002,6 +927,7 @@ function pollTick(){
   } catch(e){}
 }
 
+/* ================= ambient light ================= */
 let ambientOn = lsGet('nobar-ambient') !== '0'
 const ambCanvas = $('ambient'), ambCtx = ambCanvas.getContext('2d')
 let ambImg = null, ambImgKey = '', ambientTimer = 0
@@ -1023,7 +949,10 @@ function ambientFrame(){
   const W = 128, H = 72, now = Date.now()
   try {
     const a = current && current.adapter
-    if (a && a.el && a.el.readyState >= 2){ ambCtx.drawImage(a.el, 0, 0, W, H); return }
+    if (a && a.el && a.el.readyState >= 2){
+      ambCtx.drawImage(a.el, 0, 0, W, H)
+      return
+    }
     const img = current ? ambientThumb(current.src) : null
     if (img && img.complete && img.naturalWidth > 0){
       const sc = 1.18 + 0.07 * Math.sin(now / 9000)
@@ -1055,6 +984,7 @@ $('ambientBtn').onclick = function(){
 applyAmbient()
 ambientTimer = setInterval(ambientFrame, 120)
 
+/* ================= reaksi emoji ================= */
 let lastReactAt = 0
 function spawnReact(e){
   const stage = $('stage')
@@ -1078,6 +1008,7 @@ for (let ri = 0; ri < reactBtns.length; ri++){
   }
 }
 
+/* ================= progress seek ================= */
 $('progress').addEventListener('click', function(ev){
   if (!current || !current.adapter || !current.adapter.syncable) return
   const dur = current.adapter.getDuration()
@@ -1088,15 +1019,8 @@ $('progress').addEventListener('click', function(ev){
   suppressWindow(800)
   writeState(current.adapter.isPlaying())
 })
-$('fsBtn').onclick = function(){
-  const st = $('stage')
-  const v = current && current.adapter && current.adapter.el
-  if (st.requestFullscreen){ st.requestFullscreen().catch(function(){ toast('Fullscreen ditolak browser') }) }
-  else if (st.webkitRequestFullscreen){ st.webkitRequestFullscreen() }
-  else if (v && v.webkitEnterFullscreen){ v.webkitEnterFullscreen() }
-  else toast('Gunakan tombol fullscreen di player ya 🙏')
-}
 
+/* ================= up-next ================= */
 $('unPlay').onclick = playUpNext
 $('unCancel').onclick = function(){
   upNextVal = null
@@ -1104,6 +1028,7 @@ $('unCancel').onclick = function(){
   $('upNext').classList.add('hidden')
 }
 
+/* ================= antrean ================= */
 function setQueue(arr){ queue = arr; if (queueState) queueState.set(arr); renderQueue() }
 function renderQueue(){
   const box = $('queue'); box.innerHTML = ''
@@ -1150,6 +1075,7 @@ $('queueClear').onclick = function(){
   toast('Antrean dibersihkan', 'Urungkan', function(){ setQueue(prev) })
 }
 
+/* ================= room ================= */
 async function enterRoom(code){
   myName = ($('nameInput').value.trim() || 'Anon').slice(0, 20)
   lsSet('nobar-name', myName)
@@ -1160,7 +1086,7 @@ async function enterRoom(code){
   try{ history.replaceState(null, '', '#' + code) }catch(e){}
   renderQueue()
   try {
-    room = joinRoom({appId: 'nobar-kita/watch-party-v2', identity: 'none'}, code)
+    room = joinRoom({appId: 'nobar-kita/watch-party-v2'}, code)
     const self = await room.getSelf()
     myId = self.userId
     profile = room.makeUserState('profile', {name: myName, mic: false})
@@ -1270,6 +1196,7 @@ $('leaveBtn').onclick = async function(){
   location.reload()
 }
 
+/* ================= voice chat & indikator bicara ================= */
 function updateUnlockPill(){ $('audioUnlock').classList.toggle('hidden', blockedAudios.size === 0) }
 function unlockAudios(){
   blockedAudios.forEach(function(a){ const p = a.play(); if (p && p.catch) p.catch(function(){}) })
@@ -1344,6 +1271,7 @@ $('micBtn').onclick = async function(){
   } catch(e){ micStream = null; toast('Izin mikrofon ditolak 😅') }
 }
 
+/* ================= input & deteksi sumber ================= */
 function refreshDetect(){
   const raw = $('urlInput').value.trim()
   const el = $('detect'); el.innerHTML = ''
@@ -1413,11 +1341,11 @@ function tryDirect(src){
   playSource({kind:'video', id:src.url, key:'direct:' + src.url, url:src.url, label:'Video langsung · ' + src.url.split('/').pop()}, 0, true)
 }
 $('errDirect').onclick = function(){ tryDirect($('errDirect')._src); hideStageError() }
-$('errProxy').onclick = retryRelay
 $('errClose').onclick = hideStageError
 $('enDirect').onclick = function(){ if (current) tryDirect(current.src) }
 $('enClose').onclick = function(){ $('embedNote').classList.add('hidden') }
 
+/* ================= file lokal ================= */
 $('fileBtn').onclick = function(){ pendingLocal = null; $('filePick').click() }
 $('lwPick').onclick = function(){ $('filePick').click() }
 $('lwClose').onclick = hideLocalWait
@@ -1447,6 +1375,7 @@ $('filePick').addEventListener('change', function(){
   playSource({kind:'local', key:key, id:key, url:'', label:f.name, name:f.name, size:f.size}, 0, true)
 })
 
+/* ================= chat ================= */
 $('chatForm').addEventListener('submit', function(e){
   e.preventDefault()
   const t = $('chatInput').value.trim().slice(0, 400)
@@ -1456,6 +1385,7 @@ $('chatForm').addEventListener('submit', function(e){
   $('chatInput').value = ''
 })
 
+/* ================= landing ================= */
 function kodeBaru(){
   const abjad = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   let k = ''
@@ -1478,55 +1408,6 @@ window.addEventListener('pagehide', function(){
   try{ if (micStream) micStream.getTracks().forEach(function(t){ t.stop() }) }catch(e){}
   try{ if (room) room.leave() }catch(e){}
 })
-
-/* BEACON KEHADIRAN — PRES_APP & PRES_ROOM harus sama dengan monitor.html */
-const PRES_APP = 'nobar-kita/presence-v1'
-const PRES_ROOM = 'nk-lobby-7f3k9q'
-let presRoom = null, presInfo = null, presSince = 0, presBusy = false
-function deviceLabel(){
-  const u = navigator.userAgent
-  let os = 'Lainnya'
-  if (/iPhone|iPad|iPod/.test(u)) os = 'iOS'
-  else if (/Android/.test(u)) os = 'Android'
-  else if (/Windows/.test(u)) os = 'Windows'
-  else if (/Mac OS X/.test(u)) os = 'macOS'
-  else if (/Linux/.test(u)) os = 'Linux'
-  let br = 'Browser'
-  if (/Edg\//.test(u)) br = 'Edge'
-  else if (/OPR\//.test(u)) br = 'Opera'
-  else if (/CriOS|Chrome\//.test(u)) br = 'Chrome'
-  else if (/FxiOS|Firefox\//.test(u)) br = 'Firefox'
-  else if (/Safari\//.test(u)) br = 'Safari'
-  return os + ' · ' + br
-}
-function presPayload(){
-  const vid = current ? (titleCache[current.src.key] || current.src.label || '') : ''
-  const nm = myName || $('nameInput').value.trim() || lsGet('nobar-name') || 'Anon'
-  return {role:'viewer', v:4, name: nm, room: roomCode || '',
-    video: String(vid).slice(0,120), kind: current ? current.src.kind : '',
-    mic: !!micStream, device: deviceLabel(), since: presSince, at: Date.now()}
-}
-async function presStart(){
-  if (presBusy || presRoom) return
-  presBusy = true
-  try {
-    if (!presSince) presSince = Date.now()
-    presRoom = joinRoom({appId: PRES_APP, identity: 'none'}, PRES_ROOM)
-    await presRoom.getSelf()
-    presInfo = presRoom.makeUserState('info', presPayload())
-    presRoom.onError(function(){})
-  } catch(e){ try{ if (presRoom) presRoom.leave() }catch(_){} presRoom = null; presInfo = null }
-  presBusy = false
-}
-presStart()
-setInterval(function(){
-  if (!presRoom){ presStart(); return }
-  if (presInfo){ try{ presInfo.set(presPayload()) }catch(e){} }
-}, 5000)
-window.addEventListener('pagehide', function(){
-  try{ if (presRoom) presRoom.leave() }catch(e){}
-})
-
 refreshDetect()
 renderQueue()
 </script>
