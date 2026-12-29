@@ -51,6 +51,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px
 #clock{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap}
 header button{padding:8px 11px}
 main{max-width:1200px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.dbg{font-family:var(--mono);font-size:11.5px;color:var(--faint);background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .stat{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
 .stat .lbl{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
@@ -79,7 +80,7 @@ tr:hover td{background:#1E1E1E}
 .b-mic{background:rgba(229,9,20,.16);color:#FF6B72;border:1px solid rgba(229,9,20,.45)}
 .b-off{color:var(--faint);border:1px solid var(--line)}
 .dur{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap}
-.empty{padding:26px;text-align:center;color:var(--faint);font-size:13px}
+.empty{padding:26px;text-align:center;color:var(--faint);font-size:13px;line-height:1.8}
 #rooms{display:flex;flex-wrap:wrap;gap:10px;padding:12px 14px}
 .roomcard{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:10px 13px;min-width:170px}
 .roomcard .rc-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -126,6 +127,7 @@ header{gap:7px;padding:8px 10px}
     <button id="lockBtn" title="Kunci halaman">🔒</button>
   </header>
   <main>
+    <div class="dbg" id="dbg">🛰️ menghubungkan ke jaringan kehadiran…</div>
     <div class="stats">
       <div class="stat hot"><div class="lbl">👥 Online sekarang</div><div class="val" id="stOnline">0</div></div>
       <div class="stat"><div class="lbl">🎬 Room aktif</div><div class="val" id="stRooms">0</div></div>
@@ -146,7 +148,7 @@ header{gap:7px;padding:8px 10px}
           <tbody id="tbody"></tbody>
         </table>
       </div>
-      <div id="tblEmpty" class="empty">Belum ada penonton online. Bagikan link NobarKita dan pantau di sini 🍿</div>
+      <div id="tblEmpty" class="empty">Belum ada penonton online.<br>Buka <b>index.html</b> (aplikasi NobarKita) di tab atau perangkat lain —<br>sekarang dua tab di browser yang sama pun terhitung dua orang. Muncul dalam ±5 detik 🍿</div>
     </div>
 
     <div class="panel">
@@ -160,7 +162,7 @@ header{gap:7px;padding:8px 10px}
       <div id="log"></div>
     </div>
 
-    <footer>🔒 Data kehadiran mengalir peer-to-peer terenkripsi (WebRTC) — tidak disimpan di server mana pun.<br>💤 idle = tab di background (timer iPhone dibekukan), bukan berarti keluar. Hanya pengunjung versi terbaru yang terpantau.</footer>
+    <footer>🔒 Data kehadiran mengalir peer-to-peer terenkripsi (WebRTC) — tidak disimpan di server mana pun.<br>💤 idle = tab di background (timer HP dibekukan), bukan berarti keluar. Pengunjung dengan versi lama (sebelum update ini) tidak terpantau sampai mereka refresh.</footer>
   </main>
 </div>
 
@@ -196,7 +198,7 @@ function fmtDur(ms){
 }
 function jam(t){ return new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) }
 
-let room = null, info = null, myId = '', started = false, tickN = 0
+let room = null, info = null, myId = '', started = false, starting = false, tickN = 0
 let known = {}, logs = [], samples = []
 
 function log(msg){
@@ -232,20 +234,18 @@ function render(){
   const list = viewers()
   const now = Date.now()
 
-  /* log masuk/keluar berdasarkan diff */
   const seen = {}
   list.forEach(function(v){
     seen[v.uid] = 1
     if (!known[v.uid]){
       known[v.uid] = v.name || 'Teman'
-      log('🟢 ' + known[v.uid] + ' online' + (v.room ? ' · room ' + v.room : '') + (v.device ? ' · ' + v.device : ''))
+      log('🟢 ' + known[v.uid] + ' online' + (v.room ? ' · room ' + v.room : ' · beranda') + (v.device ? ' · ' + v.device : ''))
     }
   })
   Object.keys(known).forEach(function(uid){
     if (!seen[uid]){ log('🔴 ' + known[uid] + ' offline'); delete known[uid] }
   })
 
-  /* statistik */
   const roomSet = {}
   let micN = 0, watchN = 0
   list.forEach(function(v){
@@ -259,7 +259,12 @@ function render(){
   $('stMic').textContent = micN
   $('tblCount').textContent = list.length + ' orang'
 
-  /* tabel */
+  let peers = 0
+  if (room){ try{ peers = Object.keys(room.getPeers()).length }catch(e){} }
+  $('dbg').textContent = started
+    ? '🛰️ lobby terhubung · ' + peers + ' koneksi langsung · ' + list.length + ' penonton · data diperbarui tiap 5 dtk'
+    : '🛰️ menghubungkan… (coba ulang otomatis tiap 10 dtk)'
+
   const q = $('search').value.trim().toLowerCase()
   const shown = list.filter(function(v){
     if (!q) return true
@@ -271,7 +276,7 @@ function render(){
     const code = String(v.room||'').toUpperCase()
     const roomCell = /^[A-Z0-9]{6}$/.test(code)
       ? '<a class="roomlink" href="./#' + esc(code) + '" target="_blank" rel="noopener">' + esc(code) + '</a>'
-      : '<span class="dev">—</span>'
+      : '<span class="dev">🏠 beranda</span>'
     rows.push('<tr>'
       + '<td class="nm">' + esc(v.name || 'Teman') + '</td>'
       + '<td class="dev">' + esc(v.device || '—') + '</td>'
@@ -284,9 +289,8 @@ function render(){
   })
   $('tbody').innerHTML = rows.join('')
   $('tblEmpty').classList.toggle('hidden', shown.length > 0)
-  $('tblEmpty').textContent = list.length && !shown.length ? 'Tidak ada yang cocok dengan pencarian.' : 'Belum ada penonton online. Bagikan link NobarKita dan pantau di sini 🍿'
+  if (list.length && !shown.length) $('tblEmpty').textContent = 'Tidak ada yang cocok dengan pencarian.'
 
-  /* room aktif */
   const groups = {}
   list.forEach(function(v){
     const r = String(v.room||'').toUpperCase()
@@ -311,6 +315,8 @@ function render(){
 }
 
 function drawChart(){
+  const c = $('chart'), x = c.getContext('2d'), W = c
+  function drawChart(){
   const c = $('chart'), x = c.getContext('2d'), W = c.width, H = c.height
   x.clearRect(0, 0, W, H)
   x.strokeStyle = '#262626'; x.lineWidth = 1
@@ -339,6 +345,7 @@ function tick(){
   tickN++
   $('clock').textContent = jam(Date.now())
   try{ render() }catch(e){}
+  if (!started && !starting && tickN % 10 === 0) start()
   if (tickN % 5 === 0){
     samples.push({t: Date.now(), n: viewers().length})
     if (samples.length > 240) samples.shift()
@@ -348,10 +355,10 @@ function tick(){
 }
 
 async function start(){
-  if (started) return
-  started = true
+  if (started || starting) return
+  starting = true
   try {
-    room = joinRoom({appId: PRES_APP}, PRES_ROOM)
+    room = joinRoom({appId: PRES_APP, identity: 'none'}, PRES_ROOM)
     const self = await room.getSelf()
     myId = self.userId
     info = room.makeUserState('info', {role:'monitor', name:'Admin', at: Date.now()})
@@ -360,22 +367,28 @@ async function start(){
     room.onUserLeave(function(){ try{ render() }catch(e){} })
     if (typeof room.onPeerJoin === 'function') room.onPeerJoin(function(){ try{ render() }catch(e){} }, {replay:true})
     if (typeof room.onPeerLeave === 'function') room.onPeerLeave(function(){ try{ render() }catch(e){} })
-    room.onError(function(){ $('conn').classList.add('warn') })
+    room.onError(function(err){
+      $('conn').classList.add('warn')
+      log('⚠️ ' + (err.message || err.code || 'koneksi bermasalah'))
+    })
+    started = true
+    $('conn').classList.remove('warn')
     log('📡 Pemantau terhubung ke jaringan kehadiran')
-    setInterval(tick, 1000)
     render(); drawChart()
   } catch(e){
     try{ if (room) room.leave() }catch(_){}
-    room = null; info = null; started = false
+    room = null; info = null
     $('conn').classList.add('warn')
-    toast('Gagal terhubung: ' + (e.message || e))
+    log('⚠️ gagal terhubung: ' + (e.message || e) + ' — coba lagi 10 dtk')
   }
+  starting = false
 }
 
 function unlock(){
   ssSet('nk-pantau', '1')
   $('lock').classList.add('hidden')
   $('dash').classList.remove('hidden')
+  if (!window._nkTimer){ window._nkTimer = setInterval(tick, 1000) }
   start()
 }
 $('pinForm').addEventListener('submit', function(e){
@@ -391,7 +404,7 @@ $('reportBtn').onclick = function(){
   const lines = ['NobarKita — laporan pemantau', 'Waktu: ' + new Date().toLocaleString('id-ID'),
     'Online: ' + list.length + ' · Room: ' + $('stRooms').textContent + ' · Mic: ' + $('stMic').textContent, '']
   list.forEach(function(v){
-    lines.push('• ' + (v.name||'Teman') + ' (' + (v.device||'?') + ') · room ' + (v.room||'-')
+    lines.push('• ' + (v.name||'Teman') + ' (' + (v.device||'?') + ') · ' + (v.room ? 'room '+v.room : 'beranda')
       + ' · ' + (v.video || 'tidak nonton') + ' · ' + fmtDur(Date.now() - (v.since || v.at || Date.now())))
   })
   const txt = lines.join('\n')
