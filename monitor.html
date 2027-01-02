@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141414">
 <meta name="robots" content="noindex,nofollow">
-<title>NobarKita · Pantau Admin</title>
+<title>NobarKita · Monitor Persistent</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📡</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,6 +87,7 @@ tr:hover td{background:#1E1E1E}
 .b-idle{background:rgba(230,184,0,.12);color:var(--amber);border:1px solid rgba(230,184,0,.4)}
 .b-mic{background:rgba(229,9,20,.16);color:#FF6B72;border:1px solid rgba(229,9,20,.45)}
 .b-off{color:var(--faint);border:1px solid var(--line)}
+.b-ev{background:rgba(76,125,255,.14);color:var(--blue);border:1px solid rgba(76,125,255,.4)}
 .dur{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap}
 .empty{padding:26px;text-align:center;color:var(--faint);font-size:13px;line-height:1.8}
 #rooms{display:flex;flex-wrap:wrap;gap:10px;padding:12px 14px}
@@ -95,9 +96,10 @@ tr:hover td{background:#1E1E1E}
 .roomcard .rc-code{font-family:var(--mono);font-weight:800;letter-spacing:2px;color:var(--red)}
 .roomcard .rc-n{font-size:11px;color:var(--faint);font-weight:700}
 .roomcard .rc-m{font-size:12px;color:var(--dim);line-height:1.7}
-#log{max-height:250px;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:5px}
+#log{max-height:300px;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:5px}
 .logline{font-size:12.5px;color:var(--dim)}
 .logline b{color:var(--faint);font-family:var(--mono);font-size:11px;font-weight:600;margin-right:8px}
+.logline .ev{color:var(--blue);font-weight:700;margin-right:4px}
 footer{color:var(--faint);font-size:11.5px;text-align:center;padding:4px 0 22px;line-height:1.7}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99;background:#222;border:1px solid #444;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.7)}
 @media(max-width:640px){.brand small{display:none}.stats{grid-template-columns:repeat(2,1fr)}.stat .val{font-size:32px}#search{max-width:130px}header{gap:7px;padding:8px 10px}}
@@ -108,58 +110,59 @@ footer{color:var(--faint);font-size:11.5px;text-align:center;padding:4px 0 22px;
 <div id="lock">
   <div class="lockcard">
     <div class="logo">NOBARKITA</div>
-    <div class="sub">📡 Halaman Pantau Admin</div>
+    <div class="sub">📡 Monitor Persistent (Supabase DB)</div>
     <form id="pinForm">
       <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="PIN" autocomplete="off" aria-label="PIN admin">
       <button id="pinBtn" class="primary" type="submit">🔓 Buka Pantauan</button>
     </form>
     <p id="pinErr"></p>
-    <p class="locknote">Halaman terpisah dari aplikasi nobar.<br>Hanya untuk admin yang tahu PIN.</p>
+    <p class="locknote">Data tersimpan permanen di database.<br>Hanya untuk admin yang tahu PIN.</p>
   </div>
 </div>
 
 <div id="dash" class="hidden">
   <header>
-    <div class="brand">NOBARKITA<small>PANTAU</small></div>
-    <div class="conn" id="conn"><i></i><span>LIVE</span></div>
+    <div class="brand">NOBARKITA<small>MONITOR</small></div>
+    <div class="conn" id="conn"><i></i><span>DB LIVE</span></div>
     <div class="spacer"></div>
     <span id="clock">—</span>
+    <button id="exportBtn" title="Export CSV">📥</button>
     <button id="reportBtn" title="Salin laporan">📋</button>
     <button id="appBtn" title="Buka aplikasi">🍿</button>
     <button id="lockBtn" title="Kunci halaman">🔒</button>
   </header>
   <main>
-    <div class="dbg" id="dbg">🛰️ menghubungkan ke jaringan kehadiran…</div>
+    <div class="dbg" id="dbg">🛰️ memuat data dari Supabase…</div>
     <div class="stats">
-      <div class="stat hot" style="--c:#E50914"><div class="lbl">👥 Online</div><div class="val" id="stOnline">0</div></div>
+      <div class="stat hot" style="--c:#E50914"><div class="lbl">👥 Online sekarang</div><div class="val" id="stOnline">0</div></div>
       <div class="stat" style="--c:#4C7DFF"><div class="lbl">🎬 Room aktif</div><div class="val" id="stRooms">0</div></div>
-      <div class="stat" style="--c:#46D369"><div class="lbl">📺 Nonton</div><div class="val" id="stWatch">0</div></div>
+      <div class="stat" style="--c:#46D369"><div class="lbl">📺 Sedang nonton</div><div class="val" id="stWatch">0</div></div>
       <div class="stat" style="--c:#A970FF"><div class="lbl">🎙️ Mic aktif</div><div class="val" id="stMic">0</div></div>
-      <div class="stat" style="--c:#E6B800"><div class="lbl">📅 Unik hari ini</div><div class="val" id="stToday">0</div></div>
+      <div class="stat" style="--c:#E6B800"><div class="lbl">📊 Total log hari ini</div><div class="val" id="stLogs">0</div></div>
     </div>
 
     <div class="panel">
-      <div class="phead"><h2>GRAFIK 20 MENIT</h2><span class="mini">titik tiap 5 detik</span></div>
+      <div class="phead"><h2>GRAFIK AKTIVITAS</h2><span class="mini">20 menit terakhir · auto-refresh 10 dtk</span></div>
       <div class="chartwrap"><canvas id="chart" width="820" height="120"></canvas></div>
       <div class="legend">
-        <span><i style="background:#E50914"></i>Penonton online</span>
-        <span><i style="background:#46D369"></i>Sedang nonton</span>
-        <span><i style="background:#4C7DFF"></i>Room aktif</span>
+        <span><i style="background:#E50914"></i>Heartbeat</span>
+        <span><i style="background:#46D369"></i>Play video</span>
+        <span><i style="background:#4C7DFF"></i>Join room</span>
       </div>
     </div>
 
     <div class="panel">
-      <div class="phead"><h2>PENONTON</h2><span class="mini" id="tblCount"></span>
+      <div class="phead"><h2>PENONTON ONLINE</h2><span class="mini" id="tblCount"></span>
         <select id="filter" aria-label="Filter"><option value="all">Semua</option><option value="watch">Sedang nonton</option><option value="mic">Mic aktif</option><option value="idle">Idle</option><option value="home">Di beranda</option></select>
         <input id="search" placeholder="Cari nama / room / video…">
       </div>
       <div class="tblwrap">
         <table>
-          <thead><tr><th data-s="name">Nama</th><th data-s="device">Perangkat</th><th data-s="room">Room</th><th data-s="video">Diputar</th><th data-s="queue">Antrean</th><th data-s="mic">Mic</th><th data-s="dur">Durasi</th><th data-s="status">Status</th></tr></thead>
+          <thead><tr><th data-s="name">Nama</th><th data-s="device">Perangkat</th><th data-s="room">Room</th><th data-s="video">Diputar</th><th data-s="mic">Mic</th><th data-s="last">Terakhir aktif</th><th data-s="status">Status</th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
-      <div id="tblEmpty" class="empty">Belum ada penonton terdeteksi.<br>Buka <b>aplikasi NobarKita</b> di tab/perangkat lain — muncul dalam ±5 detik.<br>Refresh tidak membuat duplikat: satu orang tetap satu baris 🍿</div>
+      <div id="tblEmpty" class="empty">Belum ada data.<br>Buka NobarKita di tab/perangkat lain — data muncul otomatis dalam ±30 detik.</div>
     </div>
 
     <div class="panel">
@@ -169,23 +172,24 @@ footer{color:var(--faint);font-size:11.5px;text-align:center;padding:4px 0 22px;
     </div>
 
     <div class="panel">
-      <div class="phead"><h2>LOG AKTIVITAS</h2><span class="mini">memori halaman ini</span><span class="spacer"></span><button id="clearLog">Bersihkan</button></div>
+      <div class="phead"><h2>LOG AKTIVITAS (PERMANEN)</h2><span class="mini" id="logCount"></span><span class="spacer"></span><button id="clearLog">Bersihkan tampilan</button></div>
       <div id="log"></div>
     </div>
 
-    <footer>🔒 Kehadiran mengalir peer-to-peer terenkripsi (WebRTC), tidak disimpan di server.<br>💤 idle = tab di background. Entri hilang otomatis bila tidak ada kabar &gt;90 detik.</footer>
+    <footer>🔒 Data tersimpan permanen di Supabase PostgreSQL. Auto-refresh setiap 10 detik.<br>💤 idle = tidak ada heartbeat &gt;60 detik. Entri hilang dari "online" setelah 90 detik tanpa kabar.</footer>
   </main>
 </div>
 
 <div id="toast" class="hidden"></div>
 
-<script type="module">
-import {joinRoom} from 'https://esm.run/trystero@0.27.0'
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const MONITOR_PIN = '2580'
-const PRES_APP  = 'nobar-kita/presence-v1'
-const PRES_ROOM = 'nk-lobby-7f3k9q'
-const STALE_MS  = 90000
+const SUPABASE_URL = 'https://wivwapaczvesdgcqkcmm.supabase.co'
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpdndhcGFjenZlc2RnY3FrY21tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4OTk2NjAsImV4cCI6MjExNDQ3NTY2MH0.ZBg50cknFGnEaq3MQvw7acV0mpU6oF8gUV7O9jmPeoI'
+const STALE_MS = 90000
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
 
 const $ = function(id){ return document.getElementById(id) }
 const esc = function(s){
@@ -196,8 +200,6 @@ const esc = function(s){
 function ssGet(k){ try{ return sessionStorage.getItem(k) }catch(e){ return null } }
 function ssSet(k,v){ try{ sessionStorage.setItem(k,v) }catch(e){} }
 function ssDel(k){ try{ sessionStorage.removeItem(k) }catch(e){} }
-function lsGet(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null }catch(e){ return null } }
-function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
 function toast(t){
   const el = $('toast'); el.textContent = t; el.classList.remove('hidden')
   clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.add('hidden') }, 2600)
@@ -209,154 +211,175 @@ function fmtDur(ms){
   return h ? h+':'+p(m)+':'+p(d) : m+':'+p(d)
 }
 function jam(t){ return new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) }
-function today(){ const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() }
+function fmtDate(iso){
+  if (!iso) return '—'
+  const d = new Date(iso)
+  return d.toLocaleDateString('id-ID',{day:'numeric',month:'short'}) + ' ' + jam(d)
+}
 
-let room = null, info = null, myId = '', started = false, starting = false, tickN = 0
-let known = {}, logs = [], samples = [], sortKey = 'dur', sortDir = -1
-let uniq = lsGet('nk-uniq') || {day:today(), ids:{}}
-if (uniq.day !== today()) uniq = {day:today(), ids:{}}
+let allLogs = [], liveUsers = [], sortKey = 'last', sortDir = -1, tickN = 0, samples = []
 
-function log(msg){
-  logs.unshift({t:Date.now(), msg:msg})
-  if (logs.length > 150) logs.length = 150
+function log(msg, evType){
+  allLogs.unshift({t:Date.now(), msg:msg, ev:evType||''})
+  if (allLogs.length > 200) allLogs.length = 200
   paintLog()
 }
 function paintLog(){
   const box = $('log'); box.innerHTML = ''
-  logs.slice(0, 70).forEach(function(l){
+  $('logCount').textContent = allLogs.length + ' entri'
+  allLogs.slice(0, 80).forEach(function(l){
     const d = document.createElement('div'); d.className = 'logline'
     const b = document.createElement('b'); b.textContent = jam(l.t)
+    d.appendChild(b)
+    if (l.ev){ const ev = document.createElement('span'); ev.className = 'ev'; ev.textContent = '[' + l.ev + ']'; d.appendChild(ev) }
     const s = document.createElement('span'); s.textContent = l.msg
-    d.appendChild(b); d.appendChild(s); box.appendChild(d)
+    d.appendChild(s); box.appendChild(d)
   })
 }
-$('clearLog').onclick = function(){ logs = []; paintLog(); toast('Log dibersihkan') }
+$('clearLog').onclick = function(){ allLogs = []; paintLog(); toast('Tampilan log dibersihkan') }
 
-function viewers(){
-  const raw = {}
-  if (room){ try{ Object.keys(room.getUsers()).forEach(function(u){ raw[u] = {name:'Teman', role:'viewer', at:0} }) }catch(e){} }
-  const all = info ? info.getAll() : {}
-  Object.keys(all).forEach(function(u){ if (all[u]) raw[u] = Object.assign({uid:u}, all[u]) })
-  delete raw[myId]
-  const now = Date.now()
-  const byCid = {}
-  Object.keys(raw).forEach(function(u){
-    const p = raw[u]
-    if (!p || p.role === 'monitor') return
-    if (p.at && now - p.at > STALE_MS) return
-    const key = p.cid || ('uid:' + u)
-    const prev = byCid[key]
-    if (!prev || (p.at || 0) >= (prev.at || 0)) byCid[key] = Object.assign({uid:u, key:key}, p)
-  })
-  const out = []
-  Object.keys(byCid).forEach(function(k){ out.push(byCid[k]) })
-  out.forEach(function(v){
-    if (!uniq.ids[v.key]){ uniq.ids[v.key] = Date.now(); lsSet('nk-uniq', uniq) }
-  })
-  return out
-}
-function sortList(list){
-  const now = Date.now()
-  const val = function(v){
-    if (sortKey === 'dur') return now - (v.since || v.at || now)
-    if (sortKey === 'mic') return v.mic ? 1 : 0
-    if (sortKey === 'queue') return v.queue || 0
-    if (sortKey === 'status') return (now - (v.at || 0) > 25000) ? 1 : 0
-    return String(v[sortKey] || '').toLowerCase()
+async function fetchFromDB(){
+  try {
+    const since = new Date(Date.now() - STALE_MS).toISOString()
+    const { data, error } = await sb.from('monitor_logs')
+      .select('*')
+      .gte('created_at', since)
+      .order('created_at', { ascending: false })
+      .limit(500)
+    if (error) throw error
+    return data || []
+  } catch(e){
+    $('conn').classList.add('warn')
+    log('⚠️ Gagal ambil data: ' + e.message)
+    return []
   }
-  return list.slice().sort(function(a,b){
-    const x = val(a), y = val(b)
-    if (x < y) return -1*sortDir
-    if (x > y) return 1*sortDir
-    return 0
-  })
 }
-function render(){
-  const list = viewers()
+
+function processLogs(rows){
   const now = Date.now()
-  const seen = {}
-  list.forEach(function(v){
-    seen[v.key] = 1
-    if (!known[v.key]){
-      known[v.key] = v.name || 'Teman'
-      log('🟢 ' + known[v.key] + ' online' + (v.room ? ' · room ' + v.room : ' · beranda') + (v.device ? ' · ' + v.device : ''))
+  const userMap = {}
+  rows.forEach(function(r){
+    const key = r.user_name + '|' + r.device + '|' + (r.room_code || '')
+    const ts = new Date(r.created_at).getTime()
+    if (!userMap[key] || ts > userMap[key].at) {
+      userMap[key] = {
+        name: r.user_name || 'Anon',
+        device: r.device || '—',
+        room: r.room_code || '',
+        video: r.video_title || '',
+        kind: r.video_kind || '',
+        mic: !!r.mic_active,
+        event: r.event,
+        at: ts,
+        created_at: r.created_at
+      }
     }
   })
-  Object.keys(known).forEach(function(k){ if (!seen[k]){ log('🔴 ' + known[k] + ' offline'); delete known[k] } })
+  liveUsers = []
+  Object.keys(userMap).forEach(function(k){
+    const u = userMap[k]
+    if (now - u.at <= STALE_MS) liveUsers.push(u)
+  })
+  liveUsers.sort(function(a,b){ return b.at - a.at })
 
-  const roomSet = {}
-  let micN = 0, watchN = 0
+  // Tambah log baru yang belum tercatat
+  const lastKnown = allLogs.length > 0 ? allLogs[0].t : 0
+  rows.forEach(function(r){
+    const ts = new Date(r.created_at).getTime()
+    if (ts > lastKnown && r.event !== 'heartbeat'){
+      const label = r.event === 'join_room' ? '🟢 masuk room ' + (r.room_code||'?')
+        : r.event === 'leave_room' ? '🔴 keluar room ' + (r.room_code||'?')
+        : r.event === 'play_video' ? '▶ putar: ' + (r.video_title||'?').slice(0,40)
+        : r.event === 'page_leave' ? '👋 tutup halaman'
+        : r.event
+      log(r.user_name + ' — ' + label, r.event)
+    }
+  })
+}
+
+function render(){
+  const now = Date.now()
+  const list = liveUsers
+
+  const roomSet = {}, micSet = {}
+  let watchN = 0
   list.forEach(function(v){
-    if (v.room) roomSet[String(v.room).toUpperCase()] = 1
-    if (v.mic) micN++
-    if (v.video) watchN++
+    if (v.room) roomSet[v.room.toUpperCase()] = 1
+    if (v.mic) micSet[v.name] = 1
+    if (v.video && v.event !== 'page_leave') watchN++
   })
   $('stOnline').textContent = list.length
   $('stRooms').textContent = Object.keys(roomSet).length
   $('stWatch').textContent = watchN
-  $('stMic').textContent = micN
-  $('stToday').textContent = Object.keys(uniq.ids).length
-  $('tblCount').textContent = list.length + ' orang'
+  $('stMic').textContent = Object.keys(micSet).length
 
-  let peers = 0
-  if (room){ try{ peers = Object.keys(room.getPeers()).length }catch(e){} }
-  $('dbg').textContent = started
-    ? '🛰️ lobby terhubung · ' + peers + ' koneksi langsung · ' + list.length + ' penonton · ' + Object.keys(uniq.ids).length + ' unik hari ini · refresh tiap 5 dtk'
-    : '🛰️ menghubungkan… (coba ulang otomatis tiap 10 dtk)'
+  $('dbg').textContent = '🛰️ DB terhubung · ' + list.length + ' online · ' + allLogs.length + ' log total · auto-refresh 10 dtk'
+  $('conn').classList.remove('warn')
 
   const q = $('search').value.trim().toLowerCase()
   const f = $('filter').value
   let shown = list.filter(function(v){
     if (f === 'watch' && !v.video) return false
     if (f === 'mic' && !v.mic) return false
-    if (f === 'idle' && now - (v.at || 0) <= 25000) return false
+    if (f === 'idle' && now - v.at <= 60000) return false
     if (f === 'home' && v.room) return false
     if (!q) return true
     return ((v.name||'')+' '+(v.room||'')+' '+(v.video||'')+' '+(v.device||'')).toLowerCase().indexOf(q) >= 0
   })
-  shown = sortList(shown)
+
+  // Sort
+  const valFn = function(v){
+    if (sortKey === 'last') return v.at
+    if (sortKey === 'mic') return v.mic ? 1 : 0
+    return String(v[sortKey] || '').toLowerCase()
+  }
+  shown = shown.slice().sort(function(a,b){
+    const x = valFn(a), y = valFn(b)
+    return x < y ? -1*sortDir : x > y ? 1*sortDir : 0
+  })
+
+  $('tblCount').textContent = shown.length + ' orang'
   const rows = []
   shown.forEach(function(v){
-    const idle = now - (v.at || 0) > 25000
+    const idle = now - v.at > 60000
     const code = String(v.room || '').toUpperCase()
     const roomCell = /^[A-Z0-9]{6}$/.test(code)
-      ? '<a class="roomlink" href="./#' + esc(code) + '" target="_blank" rel="noopener">' + esc(code) + '</a>'
+      ? '<a class="roomlink" href="./nobarkita.html#' + esc(code) + '" target="_blank" rel="noopener">' + esc(code) + '</a>'
       : '<span class="dev">🏠 beranda</span>'
     rows.push('<tr>'
-      + '<td class="nm">' + esc(v.name || 'Teman') + '</td>'
-      + '<td class="dev">' + esc(v.device || '—') + '</td>'
+      + '<td class="nm">' + esc(v.name) + '</td>'
+      + '<td class="dev">' + esc(v.device) + '</td>'
       + '<td>' + roomCell + '</td>'
-      + '<td class="vid" title="' + esc(v.video || '') + '">' + esc(v.video || '—') + '</td>'
-      + '<td class="dur">' + (v.queue || 0) + '</td>'
+      + '<td class="vid" title="' + esc(v.video) + '">' + esc(v.video || '—') + '</td>'
       + '<td>' + (v.mic ? '<span class="badge b-mic">🎙️ ON</span>' : '<span class="badge b-off">off</span>') + '</td>'
-      + '<td class="dur">' + fmtDur(now - (v.since || v.at || now)) + '</td>'
+      + '<td class="dur">' + fmtDate(v.created_at) + '</td>'
       + '<td>' + (idle ? '<span class="badge b-idle">💤 idle</span>' : '<span class="badge b-on">🟢 aktif</span>') + '</td>'
       + '</tr>')
   })
   $('tbody').innerHTML = rows.join('')
   $('tblEmpty').classList.toggle('hidden', shown.length > 0)
   if (list.length && !shown.length) $('tblEmpty').textContent = 'Tidak ada yang cocok dengan filter/pencarian.'
+
   const ths = document.querySelectorAll('th[data-s]')
   for (let i = 0; i < ths.length; i++) ths[i].classList.toggle('act', ths[i].dataset.s === sortKey)
 
+  // Room cards
   const groups = {}
   list.forEach(function(v){
     const r = String(v.room || '').toUpperCase()
-    if (!r) return
+    if (!r || !/^[A-Z0-9]{6}$/.test(r)) return
     if (!groups[r]) groups[r] = []
     groups[r].push(v)
   })
   const rc = []
   Object.keys(groups).sort().forEach(function(code){
-    const members = groups[code].map(function(v){ return (v.mic ? '🎙️ ' : '👤 ') + esc(v.name || 'Teman') }).join('<br>')
-    const link = /^[A-Z0-9]{6}$/.test(code)
-      ? '<a class="rc-code" href="./#' + esc(code) + '" target="_blank" rel="noopener">' + esc(code) + '</a>'
-      : '<span class="rc-code">' + esc(code) + '</span>'
-    rc.push('<div class="roomcard"><div class="rc-top">' + link + '<span class="rc-n">👥 ' + groups[code].length + '</span></div><div class="rc-m">' + members + '</div></div>')
+    const members = groups[code].map(function(v){ return (v.mic ? '🎙️ ' : '👤 ') + esc(v.name) }).join('<br>')
+    rc.push('<div class="roomcard"><div class="rc-top"><a class="rc-code" href="./nobarkita.html#' + esc(code) + '" target="_blank" rel="noopener">' + esc(code) + '</a><span class="rc-n">👥 ' + groups[code].length + '</span></div><div class="rc-m">' + members + '</div></div>')
   })
   $('rooms').innerHTML = rc.join('')
   $('roomsEmpty').classList.toggle('hidden', rc.length > 0)
 }
+
 function drawChart(){
   const c = $('chart'), x = c.getContext('2d'), W = c.width, H = c.height
   x.clearRect(0, 0, W, H)
@@ -364,17 +387,17 @@ function drawChart(){
   for (let i = 1; i < 4; i++){ x.beginPath(); x.moveTo(0, H*i/4); x.lineTo(W, H*i/4); x.stroke() }
   if (samples.length < 2) return
   let max = 4
-  samples.forEach(function(s){ max = Math.max(max, s.n, s.w, s.r) })
+  samples.forEach(function(s){ max = Math.max(max, s.hb, s.play, s.join) })
   const step = W / Math.max(samples.length - 1, 1)
-  const series = [{k:'r', c:'#4C7DFF', dash:[4,4]}, {k:'w', c:'#46D369', dash:[2,3]}, {k:'n', c:'#E50914', dash:[]}]
+  const series = [{k:'join', c:'#4C7DFF', dash:[4,4]}, {k:'play', c:'#46D369', dash:[2,3]}, {k:'hb', c:'#E50914', dash:[]}]
   series.forEach(function(se){
     x.beginPath(); x.setLineDash(se.dash)
     samples.forEach(function(s, i){
       const px = i*step, py = H - 8 - (s[se.k]/max)*(H-20)
       if (i) x.lineTo(px, py); else x.moveTo(px, py)
     })
-    x.strokeStyle = se.c; x.lineWidth = se.k === 'n' ? 2.4 : 1.6; x.stroke(); x.setLineDash([])
-    if (se.k === 'n'){
+    x.strokeStyle = se.c; x.lineWidth = se.k === 'hb' ? 2.4 : 1.6; x.stroke(); x.setLineDash([])
+    if (se.k === 'hb'){
       x.lineTo((samples.length-1)*step, H); x.lineTo(0, H); x.closePath()
       const g = x.createLinearGradient(0, 0, 0, H)
       g.addColorStop(0, 'rgba(229,9,20,.32)'); g.addColorStop(1, 'rgba(229,9,20,0)')
@@ -384,53 +407,37 @@ function drawChart(){
   x.fillStyle = '#777'; x.font = '10px Inter, sans-serif'
   x.fillText('maks ' + max, 6, 12)
 }
-function tick(){
+
+async function tick(){
   tickN++
   $('clock').textContent = jam(Date.now())
-  try{ render() }catch(e){}
-  if (!started && !starting && tickN % 10 === 0) start()
-  if (tickN % 5 === 0){
-    const l = viewers()
-    let w = 0, r = {}
-    l.forEach(function(v){ if (v.video) w++; if (v.room) r[v.room] = 1 })
-    samples.push({t:Date.now(), n:l.length, w:w, r:Object.keys(r).length})
-    if (samples.length > 240) samples.shift()
+  const rows = await fetchFromDB()
+  processLogs(rows)
+  render()
+  $('stLogs').textContent = rows.length
+
+  if (tickN % 1 === 0){
+    const counts = {hb:0, play:0, join:0}
+    rows.forEach(function(r){
+      const age = Date.now() - new Date(r.created_at).getTime()
+      if (age < 300000){
+        if (r.event === 'heartbeat') counts.hb++
+        else if (r.event === 'play_video') counts.play++
+        else if (r.event === 'join_room') counts.join++
+      }
+    })
+    samples.push(counts)
+    if (samples.length > 120) samples.shift()
     drawChart()
-    if (info){ try{ info.set({role:'monitor', name:'Admin', at:Date.now()}) }catch(e){} }
   }
 }
-async function start(){
-  if (started || starting) return
-  starting = true
-  try {
-    room = joinRoom({appId:PRES_APP, identity:'none'}, PRES_ROOM)
-    const self = await room.getSelf()
-    myId = self.userId
-    info = room.makeUserState('info', {role:'monitor', name:'Admin', at:Date.now()})
-    info.onChange(function(){ try{ render() }catch(e){} }, {replay:true})
-    room.onUserJoin(function(){ try{ render() }catch(e){} }, {replay:true})
-    room.onUserLeave(function(){ try{ render() }catch(e){} })
-    if (typeof room.onPeerJoin === 'function') room.onPeerJoin(function(){ try{ render() }catch(e){} }, {replay:true})
-    if (typeof room.onPeerLeave === 'function') room.onPeerLeave(function(){ try{ render() }catch(e){} })
-    room.onError(function(err){ $('conn').classList.add('warn'); log('⚠️ ' + (err.message || err.code || 'koneksi bermasalah')) })
-    started = true
-    $('conn').classList.remove('warn')
-    log('📡 Pemantau terhubung ke jaringan kehadiran')
-    render(); drawChart()
-  } catch(e){
-    try{ if (room) room.leave() }catch(_){}
-    room = null; info = null
-    $('conn').classList.add('warn')
-    log('⚠️ gagal terhubung: ' + (e.message || e) + ' — coba lagi 10 dtk')
-  }
-  starting = false
-}
+
 function unlock(){
   ssSet('nk-pantau', '1')
   $('lock').classList.add('hidden')
   $('dash').classList.remove('hidden')
-  if (!window._nkTimer) window._nkTimer = setInterval(tick, 1000)
-  start()
+  tick()
+  setInterval(tick, 10000)
 }
 $('pinForm').addEventListener('submit', function(e){
   e.preventDefault()
@@ -438,29 +445,39 @@ $('pinForm').addEventListener('submit', function(e){
   else { $('pinErr').textContent = 'PIN salah ❌'; $('pinInput').value = '' }
 })
 $('lockBtn').onclick = function(){ ssDel('nk-pantau'); location.reload() }
-$('appBtn').onclick = function(){ location.href = './' }
-$('search').addEventListener('input', function(){ try{ render() }catch(e){} })
-$('filter').addEventListener('change', function(){ try{ render() }catch(e){} })
+$('appBtn').onclick = function(){ location.href = './nobarkita.html' }
+$('search').addEventListener('input', render)
+$('filter').addEventListener('change', render)
 const ths = document.querySelectorAll('th[data-s]')
 for (let i = 0; i < ths.length; i++){
   ths[i].onclick = function(){
     const k = this.dataset.s
     if (sortKey === k) sortDir = -sortDir
-    else { sortKey = k; sortDir = (k === 'dur' || k === 'mic' || k === 'queue') ? -1 : 1 }
+    else { sortKey = k; sortDir = (k === 'last' || k === 'mic') ? -1 : 1 }
     render()
   }
 }
+$('exportBtn').onclick = function(){
+  const header = 'Waktu,Event,Nama,Device,Room,Video,Mic\n'
+  const csv = allLogs.map(function(l){
+    return [jam(l.t), l.ev||'', l.msg.replace(/,/g,';')].join(',')
+  }).join('\n')
+  const blob = new Blob([header + csv], {type:'text/csv'})
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url; a.download = 'nobarkita-monitor-' + new Date().toISOString().slice(0,10) + '.csv'
+  a.click(); URL.revokeObjectURL(url)
+  toast('CSV terunduh 📥')
+}
 $('reportBtn').onclick = function(){
-  const list = sortList(viewers())
-  const lines = ['NobarKita — laporan pemantau', 'Waktu: ' + new Date().toLocaleString('id-ID'),
-    'Online: ' + list.length + ' · Room: ' + $('stRooms').textContent + ' · Mic: ' + $('stMic').textContent + ' · Unik hari ini: ' + Object.keys(uniq.ids).length, '']
-  list.forEach(function(v){
-    lines.push('• ' + (v.name||'Teman') + ' (' + (v.device||'?') + ') · ' + (v.room ? 'room '+v.room : 'beranda')
-      + ' · ' + (v.video || 'tidak nonton') + ' · antrean ' + (v.queue||0) + ' · ' + fmtDur(Date.now() - (v.since || v.at || Date.now())))
+  const lines = ['NobarKita — Laporan Monitor', 'Waktu: ' + new Date().toLocaleString('id-ID'),
+    'Online: ' + liveUsers.length + ' · Room: ' + $('stRooms').textContent + ' · Log: ' + allLogs.length, '']
+  liveUsers.forEach(function(v){
+    lines.push('• ' + v.name + ' (' + v.device + ') · ' + (v.room||'beranda') + ' · ' + (v.video||'—') + ' · ' + fmtDate(v.created_at))
   })
   const txt = lines.join('\n')
-  const ok = function(){ toast('Laporan disalin ✅') }
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ prompt('Salin laporan:', txt) })
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(txt).then(function(){ toast('Laporan disalin ✅') }, function(){ prompt('Salin:', txt) })
   else prompt('Salin laporan:', txt)
 }
 if (ssGet('nk-pantau') === '1') unlock()
