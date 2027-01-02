@@ -1811,6 +1811,47 @@ setInterval(function(){
 }, 5000)
 window.addEventListener('pagehide', function(){ try{ if (presRoom) presRoom.leave() }catch(e){} })
 
+  /* ================= SAVE / LOAD SESSION KE SUPABASE ================= */
+let sessionSaveTimer = null
+
+async function saveSessionToDB() {
+  if (!window.sb || !roomCode) return
+  const a = current && current.adapter
+  const playerState = {
+    src: current ? current.src : null,
+    playing: a ? a.isPlaying() : false,
+    t: a && a.syncable ? a.getTime() : 0,
+    at: Date.now()
+  }
+  try {
+    await window.sb.from('sessions').upsert({
+      room_code: roomCode,
+      host_name: myName || 'Anon',
+      player_state: playerState,
+      queue: queue,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'room_code' })
+  } catch(e) { console.log('Session save skip:', e.message) }
+}
+
+function scheduleSaveSession() {
+  clearTimeout(sessionSaveTimer)
+  sessionSaveTimer = setTimeout(saveSessionToDB, 2000)
+}
+
+async function loadSessionFromDB(code) {
+  if (!window.sb || !code) return null
+  try {
+    const { data, error } = await window.sb
+      .from('sessions')
+      .select('*')
+      .eq('room_code', code)
+      .single()
+    if (error || !data) return null
+    return data
+  } catch(e) { return null }
+}
+
 /* ================= MONITOR LOGS KE SUPABASE ================= */
 let lastLogSent = 0
 let lastLoggedRoom = ''
