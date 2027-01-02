@@ -13,17 +13,22 @@
 <title>NobarKita — Nonton Bareng</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍿</text></svg>">
 <link rel="manifest" href="manifest.json">
-  <!-- Supabase SDK -->
+<!-- Supabase SDK (Versi Global) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  // --- KONFIGURASI SUPABASE NOBARKITA ---
+  // Konfigurasi
   const SUPABASE_URL = 'https://wivwapaczvesdgcqkcmm.supabase.co';
-  // PENTING: Ganti key di bawah ini dengan ANON PUBLIC KEY kamu yang asli dari Settings > API
-  // Key yang kamu kasih tadi (sb_publishable...) sepertinya bukan format standar anon key.
-  // Cek lagi di Supabase Dashboard > Settings (ikon gerigi) > API > Project API keys > anon public
-  const SUPABASE_KEY = 'sb_publishable_GjSMwyxaQ4aLJMjukADVVA_isw-GE89'; 
   
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // ⚠️ PASTIKAN INI SUDAH DIGANTI DENGAN ANON KEY ASLI (eyJ...)
+  const SUPABASE_KEY = 'sb_publishable_GjSMwyxaQ4aLJMjukADVVA_isw-GE89'; 
+
+  // Inisialisasi Client
+  // Kita pakai window.supabase.createClient supaya pasti terdefinisi global
+  const _supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  
+  // Expose ke global scope supaya bisa dipanggil dari fungsi testDB
+  window.mySupabase = _supabase;
+  
   console.log('🚀 Supabase siap:', SUPABASE_URL);
 </script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
