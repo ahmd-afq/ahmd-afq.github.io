@@ -12,13 +12,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0B0B0B;--s1:#181818;--s2:#222;--line:#2E2E2E;--line2:#404040;--ink:#fff;--dim:#B3B3B3;--faint:#777;
---red:#E50914;--redhi:#F6121D;--green:#46D369;--amber:#E6B800;
+--red:#E50914;--redhi:#F6121D;--green:#46D369;--amber:#E6B800;--teal:#54B9C5;--violet:#A970FF;--blue:#4C7DFF;
 --disp:"Bebas Neue",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#555 transparent}
 ::-webkit-scrollbar{width:9px;height:9px}
-::-webkit-scrollbar-thumb{background:#555;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:#101010}
+::-webkit-scrollbar-thumb{background:#555;border-radius:8px;border:2px solid #101010}
 ::-webkit-scrollbar-thumb:hover{background:var(--red)}
 html,body{margin:0}
 body{background:radial-gradient(1000px 600px at 80% -10%,#1C0507 0%,var(--bg) 60%);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -26,11 +27,13 @@ body{background:radial-gradient(1000px 600px at 80% -10%,#1C0507 0%,var(--bg) 60
 button{font-family:var(--body);cursor:pointer;border-radius:6px;border:1px solid var(--line2);background:rgba(109,109,110,.35);color:var(--ink);padding:10px 14px;font-size:13px;font-weight:600;transition:transform .12s,background .2s}
 button:hover{background:rgba(109,109,110,.5)}
 button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .primary{background:var(--red);border:none;color:#fff}
 .primary:hover{background:var(--redhi)}
-input{width:100%;padding:12px 14px;border-radius:6px;border:1px solid var(--line2);background:#0F0F0F;color:var(--ink);font-size:16px;font-family:var(--body);outline:none}
-input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(229,9,20,.18)}
-a{color:#54B9C5;text-decoration:none}
+input,select{width:100%;padding:11px 13px;border-radius:6px;border:1px solid var(--line2);background:#0F0F0F;color:var(--ink);font-size:16px;font-family:var(--body);outline:none}
+input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(229,9,20,.18)}
+select{font-size:13px;padding:8px 10px;cursor:pointer;width:auto}
+a{color:var(--teal);text-decoration:none}
 a:hover{text-decoration:underline}
 #lock{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px}
 .lockcard{width:100%;max-width:360px;background:rgba(20,20,20,.94);border:1px solid var(--line2);border-radius:10px;padding:28px;text-align:center;box-shadow:0 24px 70px -18px rgba(0,0,0,.9),0 0 44px -14px rgba(229,9,20,.35)}
@@ -50,28 +53,33 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px
 .spacer{flex:1}
 #clock{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap}
 header button{padding:8px 11px}
-main{max-width:1200px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+main{max-width:1240px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
 .dbg{font-family:var(--mono);font-size:11.5px;color:var(--faint);background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.stat{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-.stat .lbl{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,var(--red))}
+.stat .lbl{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
 .stat .val{font-family:var(--disp);font-size:40px;line-height:1.05;color:var(--ink)}
 .stat.hot .val{color:var(--red)}
 .panel{background:var(--s1);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.phead{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
-.phead h2{font-family:var(--disp);font-weight:400;font-size:17px;letter-spacing:.18em;margin:0;color:var(--ink)}
+.phead{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.phead h2{font-family:var(--disp);font-weight:400;font-size:17px;letter-spacing:.18em;margin:0}
 .phead .mini{font-size:11.5px;color:var(--faint)}
-#search{max-width:260px;padding:8px 12px;font-size:13px;margin-left:auto}
-#chart{display:block;width:100%;height:110px}
+#search{max-width:240px;padding:8px 12px;font-size:13px;margin-left:auto}
+#chart{display:block;width:100%;height:120px}
 .chartwrap{padding:10px 14px 14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:0 14px 12px;font-size:11.5px;color:var(--dim)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .tblwrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
-th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--ink)}
+th.act{color:var(--red)}
 td{padding:9px 12px;border-bottom:1px solid #202020;vertical-align:top}
 tr:hover td{background:#1E1E1E}
 .nm{font-weight:700}
 .dev{color:var(--dim);font-size:12px;white-space:nowrap}
-.vid{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+.vid{max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
 .roomlink{font-family:var(--mono);font-weight:700;letter-spacing:1px;background:rgba(229,9,20,.14);border:1px solid var(--line2);border-radius:5px;padding:2px 8px;color:var(--ink);white-space:nowrap}
 .roomlink:hover{background:rgba(229,9,20,.3);text-decoration:none}
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
@@ -82,23 +90,17 @@ tr:hover td{background:#1E1E1E}
 .dur{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap}
 .empty{padding:26px;text-align:center;color:var(--faint);font-size:13px;line-height:1.8}
 #rooms{display:flex;flex-wrap:wrap;gap:10px;padding:12px 14px}
-.roomcard{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:10px 13px;min-width:170px}
+.roomcard{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:10px 13px;min-width:180px}
 .roomcard .rc-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .roomcard .rc-code{font-family:var(--mono);font-weight:800;letter-spacing:2px;color:var(--red)}
 .roomcard .rc-n{font-size:11px;color:var(--faint);font-weight:700}
 .roomcard .rc-m{font-size:12px;color:var(--dim);line-height:1.7}
-#log{max-height:240px;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:5px}
+#log{max-height:250px;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:5px}
 .logline{font-size:12.5px;color:var(--dim)}
 .logline b{color:var(--faint);font-family:var(--mono);font-size:11px;font-weight:600;margin-right:8px}
 footer{color:var(--faint);font-size:11.5px;text-align:center;padding:4px 0 22px;line-height:1.7}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99;background:#222;border:1px solid #444;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.7)}
-@media(max-width:640px){
-.brand small{display:none}
-.stats{grid-template-columns:repeat(2,1fr)}
-.stat .val{font-size:32px}
-#search{max-width:130px}
-header{gap:7px;padding:8px 10px}
-}
+@media(max-width:640px){.brand small{display:none}.stats{grid-template-columns:repeat(2,1fr)}.stat .val{font-size:32px}#search{max-width:130px}header{gap:7px;padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -108,11 +110,11 @@ header{gap:7px;padding:8px 10px}
     <div class="logo">NOBARKITA</div>
     <div class="sub">📡 Halaman Pantau Admin</div>
     <form id="pinForm">
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="PIN" autocomplete="off">
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="PIN" autocomplete="off" aria-label="PIN admin">
       <button id="pinBtn" class="primary" type="submit">🔓 Buka Pantauan</button>
     </form>
     <p id="pinErr"></p>
-    <p class="locknote">Halaman ini terpisah dari aplikasi nobar.<br>Hanya untuk admin yang tahu PIN.</p>
+    <p class="locknote">Halaman terpisah dari aplikasi nobar.<br>Hanya untuk admin yang tahu PIN.</p>
   </div>
 </div>
 
@@ -122,47 +124,56 @@ header{gap:7px;padding:8px 10px}
     <div class="conn" id="conn"><i></i><span>LIVE</span></div>
     <div class="spacer"></div>
     <span id="clock">—</span>
-    <button id="reportBtn" title="Salin laporan ringkas">📋</button>
-    <button id="appBtn" title="Buka aplikasi NobarKita">🍿</button>
+    <button id="reportBtn" title="Salin laporan">📋</button>
+    <button id="appBtn" title="Buka aplikasi">🍿</button>
     <button id="lockBtn" title="Kunci halaman">🔒</button>
   </header>
   <main>
     <div class="dbg" id="dbg">🛰️ menghubungkan ke jaringan kehadiran…</div>
     <div class="stats">
-      <div class="stat hot"><div class="lbl">👥 Online sekarang</div><div class="val" id="stOnline">0</div></div>
-      <div class="stat"><div class="lbl">🎬 Room aktif</div><div class="val" id="stRooms">0</div></div>
-      <div class="stat"><div class="lbl">📺 Sedang nonton</div><div class="val" id="stWatch">0</div></div>
-      <div class="stat"><div class="lbl">🎙️ Mic aktif</div><div class="val" id="stMic">0</div></div>
+      <div class="stat hot" style="--c:#E50914"><div class="lbl">👥 Online</div><div class="val" id="stOnline">0</div></div>
+      <div class="stat" style="--c:#4C7DFF"><div class="lbl">🎬 Room aktif</div><div class="val" id="stRooms">0</div></div>
+      <div class="stat" style="--c:#46D369"><div class="lbl">📺 Nonton</div><div class="val" id="stWatch">0</div></div>
+      <div class="stat" style="--c:#A970FF"><div class="lbl">🎙️ Mic aktif</div><div class="val" id="stMic">0</div></div>
+      <div class="stat" style="--c:#E6B800"><div class="lbl">📅 Unik hari ini</div><div class="val" id="stToday">0</div></div>
     </div>
 
     <div class="panel">
-      <div class="phead"><h2>GRAFIK PENONTON</h2><span class="mini">20 menit terakhir · titik tiap 5 detik</span></div>
-      <div class="chartwrap"><canvas id="chart" width="800" height="110"></canvas></div>
+      <div class="phead"><h2>GRAFIK 20 MENIT</h2><span class="mini">titik tiap 5 detik</span></div>
+      <div class="chartwrap"><canvas id="chart" width="820" height="120"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#E50914"></i>Penonton online</span>
+        <span><i style="background:#46D369"></i>Sedang nonton</span>
+        <span><i style="background:#4C7DFF"></i>Room aktif</span>
+      </div>
     </div>
 
     <div class="panel">
-      <div class="phead"><h2>PENONTON ONLINE</h2><span class="mini" id="tblCount"></span><input id="search" placeholder="Cari nama / room / video…"></div>
+      <div class="phead"><h2>PENONTON</h2><span class="mini" id="tblCount"></span>
+        <select id="filter" aria-label="Filter"><option value="all">Semua</option><option value="watch">Sedang nonton</option><option value="mic">Mic aktif</option><option value="idle">Idle</option><option value="home">Di beranda</option></select>
+        <input id="search" placeholder="Cari nama / room / video…">
+      </div>
       <div class="tblwrap">
         <table>
-          <thead><tr><th>Nama</th><th>Perangkat</th><th>Room</th><th>Sedang diputar</th><th>Mic</th><th>Durasi</th><th>Status</th></tr></thead>
+          <thead><tr><th data-s="name">Nama</th><th data-s="device">Perangkat</th><th data-s="room">Room</th><th data-s="video">Diputar</th><th data-s="queue">Antrean</th><th data-s="mic">Mic</th><th data-s="dur">Durasi</th><th data-s="status">Status</th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
-      <div id="tblEmpty" class="empty">Belum ada penonton online.<br>Buka <b>index.html</b> (aplikasi NobarKita) di tab atau perangkat lain —<br>sekarang dua tab di browser yang sama pun terhitung dua orang. Muncul dalam ±5 detik 🍿</div>
+      <div id="tblEmpty" class="empty">Belum ada penonton terdeteksi.<br>Buka <b>aplikasi NobarKita</b> di tab/perangkat lain — muncul dalam ±5 detik.<br>Refresh tidak membuat duplikat: satu orang tetap satu baris 🍿</div>
     </div>
 
     <div class="panel">
-      <div class="phead"><h2>ROOM AKTIF</h2><span class="mini">klik kode untuk ikut ke room</span></div>
+      <div class="phead"><h2>ROOM AKTIF</h2><span class="mini">klik kode untuk ikut</span></div>
       <div id="rooms"></div>
       <div id="roomsEmpty" class="empty">Belum ada room aktif.</div>
     </div>
 
     <div class="panel">
-      <div class="phead"><h2>LOG AKTIVITAS</h2><span class="mini">tersimpan di memori halaman ini saja</span></div>
+      <div class="phead"><h2>LOG AKTIVITAS</h2><span class="mini">memori halaman ini</span><span class="spacer"></span><button id="clearLog">Bersihkan</button></div>
       <div id="log"></div>
     </div>
 
-    <footer>🔒 Data kehadiran mengalir peer-to-peer terenkripsi (WebRTC) — tidak disimpan di server mana pun.<br>💤 idle = tab di background (timer HP dibekukan), bukan berarti keluar. Pengunjung dengan versi lama (sebelum update ini) tidak terpantau sampai mereka refresh.</footer>
+    <footer>🔒 Kehadiran mengalir peer-to-peer terenkripsi (WebRTC), tidak disimpan di server.<br>💤 idle = tab di background. Entri hilang otomatis bila tidak ada kabar &gt;90 detik.</footer>
   </main>
 </div>
 
@@ -171,11 +182,10 @@ header{gap:7px;padding:8px 10px}
 <script type="module">
 import {joinRoom} from 'https://esm.run/trystero@0.27.0'
 
-/* ============ KONFIGURASI ============ */
-const MONITOR_PIN = '8888'   /* ← GANTI PIN admin kamu di sini */
-const PRES_APP  = 'nobar-kita/presence-v1'   /* harus sama dengan beacon di index.html */
-const PRES_ROOM = 'nk-lobby-7f3k9q'          /* harus sama dengan beacon di index.html */
-/* ===================================== */
+const MONITOR_PIN = '2580'
+const PRES_APP  = 'nobar-kita/presence-v1'
+const PRES_ROOM = 'nk-lobby-7f3k9q'
+const STALE_MS  = 90000
 
 const $ = function(id){ return document.getElementById(id) }
 const esc = function(s){
@@ -186,6 +196,8 @@ const esc = function(s){
 function ssGet(k){ try{ return sessionStorage.getItem(k) }catch(e){ return null } }
 function ssSet(k,v){ try{ sessionStorage.setItem(k,v) }catch(e){} }
 function ssDel(k){ try{ sessionStorage.removeItem(k) }catch(e){} }
+function lsGet(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null }catch(e){ return null } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
 function toast(t){
   const el = $('toast'); el.textContent = t; el.classList.remove('hidden')
   clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.add('hidden') }, 2600)
@@ -197,54 +209,80 @@ function fmtDur(ms){
   return h ? h+':'+p(m)+':'+p(d) : m+':'+p(d)
 }
 function jam(t){ return new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) }
+function today(){ const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() }
 
 let room = null, info = null, myId = '', started = false, starting = false, tickN = 0
-let known = {}, logs = [], samples = []
+let known = {}, logs = [], samples = [], sortKey = 'dur', sortDir = -1
+let uniq = lsGet('nk-uniq') || {day:today(), ids:{}}
+if (uniq.day !== today()) uniq = {day:today(), ids:{}}
 
 function log(msg){
-  logs.unshift({t: Date.now(), msg: msg})
-  if (logs.length > 120) logs.length = 120
+  logs.unshift({t:Date.now(), msg:msg})
+  if (logs.length > 150) logs.length = 150
+  paintLog()
+}
+function paintLog(){
   const box = $('log'); box.innerHTML = ''
-  logs.slice(0, 60).forEach(function(l){
+  logs.slice(0, 70).forEach(function(l){
     const d = document.createElement('div'); d.className = 'logline'
     const b = document.createElement('b'); b.textContent = jam(l.t)
     const s = document.createElement('span'); s.textContent = l.msg
     d.appendChild(b); d.appendChild(s); box.appendChild(d)
   })
 }
+$('clearLog').onclick = function(){ logs = []; paintLog(); toast('Log dibersihkan') }
 
 function viewers(){
-  const map = {}
-  if (room){
-    try{ Object.keys(room.getUsers()).forEach(function(uid){ map[uid] = {name:'Teman', role:'viewer'} }) }catch(e){}
-  }
+  const raw = {}
+  if (room){ try{ Object.keys(room.getUsers()).forEach(function(u){ raw[u] = {name:'Teman', role:'viewer', at:0} }) }catch(e){} }
   const all = info ? info.getAll() : {}
-  Object.keys(all).forEach(function(uid){ if (all[uid]) map[uid] = all[uid] })
-  delete map[myId]
-  const out = []
-  Object.keys(map).forEach(function(uid){
-    const p = map[uid]
-    if (p && p.role !== 'monitor') out.push(Object.assign({uid: uid}, p))
+  Object.keys(all).forEach(function(u){ if (all[u]) raw[u] = Object.assign({uid:u}, all[u]) })
+  delete raw[myId]
+  const now = Date.now()
+  const byCid = {}
+  Object.keys(raw).forEach(function(u){
+    const p = raw[u]
+    if (!p || p.role === 'monitor') return
+    if (p.at && now - p.at > STALE_MS) return
+    const key = p.cid || ('uid:' + u)
+    const prev = byCid[key]
+    if (!prev || (p.at || 0) >= (prev.at || 0)) byCid[key] = Object.assign({uid:u, key:key}, p)
   })
-  out.sort(function(a,b){ return (a.since||a.at||0) - (b.since||b.at||0) })
+  const out = []
+  Object.keys(byCid).forEach(function(k){ out.push(byCid[k]) })
+  out.forEach(function(v){
+    if (!uniq.ids[v.key]){ uniq.ids[v.key] = Date.now(); lsSet('nk-uniq', uniq) }
+  })
   return out
 }
-
+function sortList(list){
+  const now = Date.now()
+  const val = function(v){
+    if (sortKey === 'dur') return now - (v.since || v.at || now)
+    if (sortKey === 'mic') return v.mic ? 1 : 0
+    if (sortKey === 'queue') return v.queue || 0
+    if (sortKey === 'status') return (now - (v.at || 0) > 25000) ? 1 : 0
+    return String(v[sortKey] || '').toLowerCase()
+  }
+  return list.slice().sort(function(a,b){
+    const x = val(a), y = val(b)
+    if (x < y) return -1*sortDir
+    if (x > y) return 1*sortDir
+    return 0
+  })
+}
 function render(){
   const list = viewers()
   const now = Date.now()
-
   const seen = {}
   list.forEach(function(v){
-    seen[v.uid] = 1
-    if (!known[v.uid]){
-      known[v.uid] = v.name || 'Teman'
-      log('🟢 ' + known[v.uid] + ' online' + (v.room ? ' · room ' + v.room : ' · beranda') + (v.device ? ' · ' + v.device : ''))
+    seen[v.key] = 1
+    if (!known[v.key]){
+      known[v.key] = v.name || 'Teman'
+      log('🟢 ' + known[v.key] + ' online' + (v.room ? ' · room ' + v.room : ' · beranda') + (v.device ? ' · ' + v.device : ''))
     }
   })
-  Object.keys(known).forEach(function(uid){
-    if (!seen[uid]){ log('🔴 ' + known[uid] + ' offline'); delete known[uid] }
-  })
+  Object.keys(known).forEach(function(k){ if (!seen[k]){ log('🔴 ' + known[k] + ' offline'); delete known[k] } })
 
   const roomSet = {}
   let micN = 0, watchN = 0
@@ -257,23 +295,30 @@ function render(){
   $('stRooms').textContent = Object.keys(roomSet).length
   $('stWatch').textContent = watchN
   $('stMic').textContent = micN
+  $('stToday').textContent = Object.keys(uniq.ids).length
   $('tblCount').textContent = list.length + ' orang'
 
   let peers = 0
   if (room){ try{ peers = Object.keys(room.getPeers()).length }catch(e){} }
   $('dbg').textContent = started
-    ? '🛰️ lobby terhubung · ' + peers + ' koneksi langsung · ' + list.length + ' penonton · data diperbarui tiap 5 dtk'
+    ? '🛰️ lobby terhubung · ' + peers + ' koneksi langsung · ' + list.length + ' penonton · ' + Object.keys(uniq.ids).length + ' unik hari ini · refresh tiap 5 dtk'
     : '🛰️ menghubungkan… (coba ulang otomatis tiap 10 dtk)'
 
   const q = $('search').value.trim().toLowerCase()
-  const shown = list.filter(function(v){
+  const f = $('filter').value
+  let shown = list.filter(function(v){
+    if (f === 'watch' && !v.video) return false
+    if (f === 'mic' && !v.mic) return false
+    if (f === 'idle' && now - (v.at || 0) <= 25000) return false
+    if (f === 'home' && v.room) return false
     if (!q) return true
-    return ((v.name||'') + ' ' + (v.room||'') + ' ' + (v.video||'')).toLowerCase().indexOf(q) >= 0
+    return ((v.name||'')+' '+(v.room||'')+' '+(v.video||'')+' '+(v.device||'')).toLowerCase().indexOf(q) >= 0
   })
+  shown = sortList(shown)
   const rows = []
   shown.forEach(function(v){
-    const idle = now - (v.at||0) > 25000
-    const code = String(v.room||'').toUpperCase()
+    const idle = now - (v.at || 0) > 25000
+    const code = String(v.room || '').toUpperCase()
     const roomCell = /^[A-Z0-9]{6}$/.test(code)
       ? '<a class="roomlink" href="./#' + esc(code) + '" target="_blank" rel="noopener">' + esc(code) + '</a>'
       : '<span class="dev">🏠 beranda</span>'
@@ -282,6 +327,7 @@ function render(){
       + '<td class="dev">' + esc(v.device || '—') + '</td>'
       + '<td>' + roomCell + '</td>'
       + '<td class="vid" title="' + esc(v.video || '') + '">' + esc(v.video || '—') + '</td>'
+      + '<td class="dur">' + (v.queue || 0) + '</td>'
       + '<td>' + (v.mic ? '<span class="badge b-mic">🎙️ ON</span>' : '<span class="badge b-off">off</span>') + '</td>'
       + '<td class="dur">' + fmtDur(now - (v.since || v.at || now)) + '</td>'
       + '<td>' + (idle ? '<span class="badge b-idle">💤 idle</span>' : '<span class="badge b-on">🟢 aktif</span>') + '</td>'
@@ -289,88 +335,84 @@ function render(){
   })
   $('tbody').innerHTML = rows.join('')
   $('tblEmpty').classList.toggle('hidden', shown.length > 0)
-  if (list.length && !shown.length) $('tblEmpty').textContent = 'Tidak ada yang cocok dengan pencarian.'
+  if (list.length && !shown.length) $('tblEmpty').textContent = 'Tidak ada yang cocok dengan filter/pencarian.'
+  const ths = document.querySelectorAll('th[data-s]')
+  for (let i = 0; i < ths.length; i++) ths[i].classList.toggle('act', ths[i].dataset.s === sortKey)
 
   const groups = {}
   list.forEach(function(v){
-    const r = String(v.room||'').toUpperCase()
+    const r = String(v.room || '').toUpperCase()
     if (!r) return
     if (!groups[r]) groups[r] = []
     groups[r].push(v)
   })
   const rc = []
   Object.keys(groups).sort().forEach(function(code){
-    const members = groups[code].map(function(v){
-      return (v.mic ? '🎙️ ' : '👤 ') + esc(v.name || 'Teman')
-    }).join('<br>')
+    const members = groups[code].map(function(v){ return (v.mic ? '🎙️ ' : '👤 ') + esc(v.name || 'Teman') }).join('<br>')
     const link = /^[A-Z0-9]{6}$/.test(code)
       ? '<a class="rc-code" href="./#' + esc(code) + '" target="_blank" rel="noopener">' + esc(code) + '</a>'
       : '<span class="rc-code">' + esc(code) + '</span>'
-    rc.push('<div class="roomcard"><div class="rc-top">' + link
-      + '<span class="rc-n">👥 ' + groups[code].length + '</span></div>'
-      + '<div class="rc-m">' + members + '</div></div>')
+    rc.push('<div class="roomcard"><div class="rc-top">' + link + '<span class="rc-n">👥 ' + groups[code].length + '</span></div><div class="rc-m">' + members + '</div></div>')
   })
   $('rooms').innerHTML = rc.join('')
   $('roomsEmpty').classList.toggle('hidden', rc.length > 0)
 }
-
 function drawChart(){
-  const c = $('chart'), x = c.getContext('2d'), W = c
-  function drawChart(){
   const c = $('chart'), x = c.getContext('2d'), W = c.width, H = c.height
   x.clearRect(0, 0, W, H)
   x.strokeStyle = '#262626'; x.lineWidth = 1
-  for (let i = 1; i < 4; i++){
-    x.beginPath(); x.moveTo(0, H*i/4); x.lineTo(W, H*i/4); x.stroke()
-  }
+  for (let i = 1; i < 4; i++){ x.beginPath(); x.moveTo(0, H*i/4); x.lineTo(W, H*i/4); x.stroke() }
   if (samples.length < 2) return
   let max = 4
-  samples.forEach(function(s){ if (s.n > max) max = s.n })
+  samples.forEach(function(s){ max = Math.max(max, s.n, s.w, s.r) })
   const step = W / Math.max(samples.length - 1, 1)
-  x.beginPath()
-  samples.forEach(function(s, i){
-    const px = i * step, py = H - 6 - (s.n / max) * (H - 16)
-    if (i) x.lineTo(px, py); else x.moveTo(px, py)
+  const series = [{k:'r', c:'#4C7DFF', dash:[4,4]}, {k:'w', c:'#46D369', dash:[2,3]}, {k:'n', c:'#E50914', dash:[]}]
+  series.forEach(function(se){
+    x.beginPath(); x.setLineDash(se.dash)
+    samples.forEach(function(s, i){
+      const px = i*step, py = H - 8 - (s[se.k]/max)*(H-20)
+      if (i) x.lineTo(px, py); else x.moveTo(px, py)
+    })
+    x.strokeStyle = se.c; x.lineWidth = se.k === 'n' ? 2.4 : 1.6; x.stroke(); x.setLineDash([])
+    if (se.k === 'n'){
+      x.lineTo((samples.length-1)*step, H); x.lineTo(0, H); x.closePath()
+      const g = x.createLinearGradient(0, 0, 0, H)
+      g.addColorStop(0, 'rgba(229,9,20,.32)'); g.addColorStop(1, 'rgba(229,9,20,0)')
+      x.fillStyle = g; x.fill()
+    }
   })
-  x.strokeStyle = '#E50914'; x.lineWidth = 2; x.stroke()
-  x.lineTo((samples.length - 1) * step, H); x.lineTo(0, H); x.closePath()
-  const g = x.createLinearGradient(0, 0, 0, H)
-  g.addColorStop(0, 'rgba(229,9,20,.35)'); g.addColorStop(1, 'rgba(229,9,20,0)')
-  x.fillStyle = g; x.fill()
   x.fillStyle = '#777'; x.font = '10px Inter, sans-serif'
   x.fillText('maks ' + max, 6, 12)
 }
-
 function tick(){
   tickN++
   $('clock').textContent = jam(Date.now())
   try{ render() }catch(e){}
   if (!started && !starting && tickN % 10 === 0) start()
   if (tickN % 5 === 0){
-    samples.push({t: Date.now(), n: viewers().length})
+    const l = viewers()
+    let w = 0, r = {}
+    l.forEach(function(v){ if (v.video) w++; if (v.room) r[v.room] = 1 })
+    samples.push({t:Date.now(), n:l.length, w:w, r:Object.keys(r).length})
     if (samples.length > 240) samples.shift()
     drawChart()
-    if (info){ try{ info.set({role:'monitor', name:'Admin', at: Date.now()}) }catch(e){} }
+    if (info){ try{ info.set({role:'monitor', name:'Admin', at:Date.now()}) }catch(e){} }
   }
 }
-
 async function start(){
   if (started || starting) return
   starting = true
   try {
-    room = joinRoom({appId: PRES_APP, identity: 'none'}, PRES_ROOM)
+    room = joinRoom({appId:PRES_APP, identity:'none'}, PRES_ROOM)
     const self = await room.getSelf()
     myId = self.userId
-    info = room.makeUserState('info', {role:'monitor', name:'Admin', at: Date.now()})
+    info = room.makeUserState('info', {role:'monitor', name:'Admin', at:Date.now()})
     info.onChange(function(){ try{ render() }catch(e){} }, {replay:true})
     room.onUserJoin(function(){ try{ render() }catch(e){} }, {replay:true})
     room.onUserLeave(function(){ try{ render() }catch(e){} })
     if (typeof room.onPeerJoin === 'function') room.onPeerJoin(function(){ try{ render() }catch(e){} }, {replay:true})
     if (typeof room.onPeerLeave === 'function') room.onPeerLeave(function(){ try{ render() }catch(e){} })
-    room.onError(function(err){
-      $('conn').classList.add('warn')
-      log('⚠️ ' + (err.message || err.code || 'koneksi bermasalah'))
-    })
+    room.onError(function(err){ $('conn').classList.add('warn'); log('⚠️ ' + (err.message || err.code || 'koneksi bermasalah')) })
     started = true
     $('conn').classList.remove('warn')
     log('📡 Pemantau terhubung ke jaringan kehadiran')
@@ -383,12 +425,11 @@ async function start(){
   }
   starting = false
 }
-
 function unlock(){
   ssSet('nk-pantau', '1')
   $('lock').classList.add('hidden')
   $('dash').classList.remove('hidden')
-  if (!window._nkTimer){ window._nkTimer = setInterval(tick, 1000) }
+  if (!window._nkTimer) window._nkTimer = setInterval(tick, 1000)
   start()
 }
 $('pinForm').addEventListener('submit', function(e){
@@ -399,18 +440,27 @@ $('pinForm').addEventListener('submit', function(e){
 $('lockBtn').onclick = function(){ ssDel('nk-pantau'); location.reload() }
 $('appBtn').onclick = function(){ location.href = './' }
 $('search').addEventListener('input', function(){ try{ render() }catch(e){} })
+$('filter').addEventListener('change', function(){ try{ render() }catch(e){} })
+const ths = document.querySelectorAll('th[data-s]')
+for (let i = 0; i < ths.length; i++){
+  ths[i].onclick = function(){
+    const k = this.dataset.s
+    if (sortKey === k) sortDir = -sortDir
+    else { sortKey = k; sortDir = (k === 'dur' || k === 'mic' || k === 'queue') ? -1 : 1 }
+    render()
+  }
+}
 $('reportBtn').onclick = function(){
-  const list = viewers()
+  const list = sortList(viewers())
   const lines = ['NobarKita — laporan pemantau', 'Waktu: ' + new Date().toLocaleString('id-ID'),
-    'Online: ' + list.length + ' · Room: ' + $('stRooms').textContent + ' · Mic: ' + $('stMic').textContent, '']
+    'Online: ' + list.length + ' · Room: ' + $('stRooms').textContent + ' · Mic: ' + $('stMic').textContent + ' · Unik hari ini: ' + Object.keys(uniq.ids).length, '']
   list.forEach(function(v){
     lines.push('• ' + (v.name||'Teman') + ' (' + (v.device||'?') + ') · ' + (v.room ? 'room '+v.room : 'beranda')
-      + ' · ' + (v.video || 'tidak nonton') + ' · ' + fmtDur(Date.now() - (v.since || v.at || Date.now())))
+      + ' · ' + (v.video || 'tidak nonton') + ' · antrean ' + (v.queue||0) + ' · ' + fmtDur(Date.now() - (v.since || v.at || Date.now())))
   })
   const txt = lines.join('\n')
   const ok = function(){ toast('Laporan disalin ✅') }
-  if (navigator.clipboard && navigator.clipboard.writeText)
-    navigator.clipboard.writeText(txt).then(ok, function(){ prompt('Salin laporan:', txt) })
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ prompt('Salin laporan:', txt) })
   else prompt('Salin laporan:', txt)
 }
 if (ssGet('nk-pantau') === '1') unlock()
