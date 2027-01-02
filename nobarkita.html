@@ -13,6 +13,19 @@
 <title>NobarKita — Nonton Bareng</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍿</text></svg>">
 <link rel="manifest" href="manifest.json">
+  <!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // --- KONFIGURASI SUPABASE NOBARKITA ---
+  const SUPABASE_URL = 'https://wivwapaczvesdgcqkcmm.supabase.co';
+  // PENTING: Ganti key di bawah ini dengan ANON PUBLIC KEY kamu yang asli dari Settings > API
+  // Key yang kamu kasih tadi (sb_publishable...) sepertinya bukan format standar anon key.
+  // Cek lagi di Supabase Dashboard > Settings (ikon gerigi) > API > Project API keys > anon public
+  const SUPABASE_KEY = 'sb_publishable_GjSMwyxaQ4aLJMjukADVVA_isw-GE89'; 
+  
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  console.log('🚀 Supabase siap:', SUPABASE_URL);
+</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -260,7 +273,7 @@ main{display:flex;flex-direction:column;gap:14px;padding:14px;max-width:1340px;m
   </div>
   <div class="card rise" style="--d:.34s">
     <label for="nameInput">Nama kamu</label>
-    <input id="nameInput" maxlength="20" placeholder="cth: Rara" autocomplete="off">
+    <input id="nameInput" maxlength="20" placeholder="cth: Pacar" autocomplete="off">
     <button id="createBtn" class="primary">✨ Buat Room Baru</button>
     <div class="divider">atau gabung room teman</div>
     <div class="joinRow">
@@ -272,6 +285,38 @@ main{display:flex;flex-direction:column;gap:14px;padding:14px;max-width:1340px;m
   <button id="installBtn" class="primary hidden" style="width:100%;max-width:430px;padding:14px">📲 Pasang Aplikasi NobarKita</button>
   <div class="feats rise" style="--d:.42s"><span>🔁 Play/pause/seek bareng</span><span>⏭️ Up-next otomatis</span><span>❤️ Reaksi live</span><span>🆓 Gratis</span></div>
 </div>
+  <!-- Tombol Test Database (Hapus nanti kalau sudah jadi) -->
+<div style="position:fixed; bottom:10px; right:10px; z-index:9999;">
+  <button onclick="testDB()" style="background:#E50914; color:white; border:none; padding:8px 12px; border-radius:4px; font-size:12px; box-shadow:0 2px 5px rgba(0,0,0,0.5);">🧪 Test DB</button>
+</div>
+
+<script>
+async function testDB() {
+  const btn = document.querySelector('button[onclick="testDB()"]');
+  btn.textContent = '⏳ Loading...';
+  
+  try {
+    // Coba tulis data dummy ke tabel profiles
+    const { data, error } = await supabase
+      .from('profiles')
+      .insert([{ username: 'User_Test_' + Date.now(), avatar_url: null }])
+      .select();
+
+    if (error) throw error;
+
+    alert('✅ BERHASIL! Data masuk ke database.\nID: ' + data[0].id);
+    btn.textContent = '✅ OK';
+    btn.style.background = '#46D369';
+    
+    // Cek console browser untuk detail
+    console.log('Data tersimpan:', data);
+  } catch (err) {
+    alert('❌ GAGAL: ' + err.message);
+    btn.textContent = '❌ Error';
+    console.error(err);
+  }
+}
+</script>
 
 <div id="app" class="hidden">
   <header>
@@ -1762,7 +1807,7 @@ function deviceLabel(){
 }
 function presPayload(){
   const vid = current ? (titleCache[current.src.key] || current.src.label || '') : ''
-  const nm = myName || $('nameInput').value.trim() || savedName || 'Anon'
+  const nm = myName || $('nameInput').value.trim() || savedName || 'Malas Menanggapi'
   return {role:'viewer', v:5, cid:cid, name:nm, room:roomCode || '',
     video:String(vid).slice(0,120), kind:current ? current.src.kind : '',
     queue:queue.length, mic:!!micStream, device:deviceLabel(), since:presSince, at:Date.now()}
