@@ -1330,7 +1330,7 @@ function publishQueue(force){
   queueState.set({items:queue, rev:qRev, at:Date.now(), by:cid})
   saveSnapshot()
 }
-function setQueue(arr){ queue = arr; renderQueue(); publishQueue() scheduleSaveSession() }
+function setQueue(arr){ queue = arr; renderQueue(); publishQueue(); scheduleSaveSession() }
 let dragIdx = -1
 function renderQueue(){
   const box = $('queue'); box.innerHTML = ''
@@ -1813,7 +1813,6 @@ $('joinBtn').onclick = function(){
     console.error('Join room error:', e)
     alert('Gagal gabung room: ' + e.message)
   }
-}
 }
 $('codeInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('joinBtn').click() })
 $('nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('createBtn').click() })
