@@ -286,6 +286,13 @@ main{display:flex;flex-direction:column;gap:14px;padding:14px;max-width:1340px;m
           <span id="authEmailDisplay" style="font-size:11px;color:var(--faint);word-break:break-all;">—</span>
         </div>
       </div>
+      <div style="margin-top:10px;">
+    <label for="editNameInput" style="font-size:11px;color:var(--faint);display:block;margin-bottom:4px;">Nama tampilan</label>
+    <div style="display:flex;gap:6px;">
+      <input id="editNameInput" maxlength="20" placeholder="Nama kamu" style="flex:1;font-size:13px;padding:8px 10px;">
+      <button id="editNameBtn" style="padding:8px 12px;font-size:12px;">✏️</button>
+    </div>
+      </div>
       <div style="display:flex;gap:8px;">
         <button id="authLogoutBtn" style="flex:1;padding:10px;font-size:13px;">🚪 Keluar</button>
       </div>
@@ -294,6 +301,14 @@ main{display:flex;flex-direction:column;gap:14px;padding:14px;max-width:1340px;m
   </div>
   
   <button id="installBtn" class="primary hidden" style="width:100%;max-width:430px;padding:14px">📲 Pasang Aplikasi NobarKita</button>
+  <!-- Room History -->
+  <div id="historyCard" class="card rise" style="--d:.38s;display:none;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <span style="font-size:20px;">🏠</span>
+      <b style="font-family:var(--disp);font-size:17px;letter-spacing:.15em;">RIWAYAT ROOM</b>
+    </div>
+    <div id="historyList" style="display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px;min-height:40px;"></div>
+  </div>
   <div class="feats rise" style="--d:.42s"><span>🔁 Play/pause/seek bareng</span><span>⏭️ Up-next otomatis</span><span>❤️ Reaksi live</span><span>🆓 Gratis</span></div>
 </div>
 
@@ -387,6 +402,8 @@ main{display:flex;flex-direction:column;gap:14px;padding:14px;max-width:1340px;m
             <button id="pasteBtn" title="Tempel dari clipboard">📋 Tempel</button>
           </div>
           <div id="btnRow">
+            <button id="saveSessBtn" title="Simpan sesi ke cloud">💾</button>
+            <button id="loadSessBtn" title="Muat sesi dari cloud">📂</button>
             <button id="playBtn" class="primary">▶ Putar</button>
             <button id="queueBtn" title="Tambahkan ke antrean">＋ Antrean</button>
             <button id="fileBtn" title="File dari perangkat" aria-label="File lokal">📁</button>
@@ -1021,6 +1038,7 @@ function writeState(playing, force){
   const s = {src:current.src, playing:!!playing, t:t || 0, at:Date.now(), by:cid, rev:playerRev}
   latest = s
   playerState.set(s)
+  scheduleSaveSession()
   saveSnapshot()
 }
 function playSource(src, startAt, autoplay, announce){
@@ -1031,6 +1049,7 @@ function playSource(src, startAt, autoplay, announce){
   if (playerState && Date.now() >= syncGraceUntil) playerState.set(latest)
   else if (playerState) { reseeded = false }
   fetchTitle(src); saveSnapshot()
+  if (roomCode) saveRoomHistory(roomCode, isLeader() ? 'host' : 'member', titleCache[src.key] || src.label || '')
   if (announce !== false) addSys('🎬 Kamu memutar ' + (titleCache[src.key] || src.label || providerMeta(src.kind).name))
 }
 function applyShared(s, force){
@@ -1297,7 +1316,7 @@ function publishQueue(force){
   queueState.set({items:queue, rev:qRev, at:Date.now(), by:cid})
   saveSnapshot()
 }
-function setQueue(arr){ queue = arr; renderQueue(); publishQueue() }
+function setQueue(arr){ queue = arr; renderQueue(); publishQueue() scheduleSaveSession() }
 let dragIdx = -1
 function renderQueue(){
   const box = $('queue'); box.innerHTML = ''
@@ -1454,6 +1473,26 @@ async function enterRoom(code, opts){
     store.set('nk-session', {code:roomCode, name:myName, savedAt:Date.now()})
     if (restoreInfo){ addSys('💾 Sesi dipulihkan — film & antrean kembali seperti semula.'); restoreInfo = null }
     else addSys('Room ' + code + ' siap! Ketuk 🔗 untuk salin undangan.')
+    // Coba load session dari DB
+    loadSessionFromDB(code).then(function(sess) {
+      if (!sess || !sess.player_state || !sess.player_state.src) return
+      // Hanya restore jika tidak ada state aktif dari P2P
+      if (!latest || !latest.src) {
+        const ps = sess.player_state
+        const age = clamp((Date.now() - (ps.at || Date.now())) / 1000, 0, 86400)
+        let t = ps.t || 0
+        if (ps.playing && age < 21600) t += age
+        mountSource(ps.src, t, !!ps.playing)
+        fetchTitle(ps.src)
+        if (sess.queue && sess.queue.length && queue.length === 0) {
+          queue = sess.queue
+          renderQueue()
+        }
+        addSys('💾 Sesi dimuat dari database — lanjut dari ' + fmtClock(t))
+      }
+    })
+    saveRoomHistory(code, isLeader() ? 'host' : 'member', latest ? (titleCache[latest.src.key] || latest.src.label) : '')
+    renderHistory()
   } catch (err){
     toast('Gagal masuk room: ' + (err.message || err))
   }
@@ -1852,6 +1891,85 @@ async function loadSessionFromDB(code) {
   } catch(e) { return null }
 }
 
+  /* ================= ROOM HISTORY ================= */
+async function saveRoomHistory(code, role, videoTitle) {
+  if (!window.sb || !code) return
+  const uid = localStorage.getItem('nk-auth-email') || cid || 'anon'
+  try {
+    await window.sb.from('room_history').upsert({
+      user_id: uid,
+      room_code: code,
+      role: role || 'member',
+      last_video: (videoTitle || '').slice(0, 200),
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id,room_code' })
+  } catch(e) { console.log('History save skip:', e.message) }
+}
+
+async function loadRoomHistory() {
+  if (!window.sb) return []
+  const uid = localStorage.getItem('nk-auth-email') || cid || 'anon'
+  try {
+    const { data } = await window.sb
+      .from('room_history')
+      .select('*')
+      .eq('user_id', uid)
+      .order('updated_at', { ascending: false })
+      .limit(20)
+    return data || []
+  } catch(e) { return [] }
+}
+
+function renderHistory() {
+  const box = $('historyList')
+  if (!box) return
+  loadRoomHistory().then(function(items) {
+    box.innerHTML = ''
+    if (!items.length) {
+      box.innerHTML = '<div class="qempty">Belum ada riwayat room.</div>'
+      return
+    }
+    items.forEach(function(h) {
+      const card = document.createElement('div')
+      card.className = 'qcard'
+      card.style.cursor = 'pointer'
+      const top = document.createElement('div')
+      top.className = 'qtop'
+      const icon = document.createElement('span')
+      icon.textContent = h.role === 'host' ? '👑' : '👤'
+      const code = document.createElement('span')
+      code.textContent = h.room_code + ' · ' + (h.role === 'host' ? 'Host' : 'Member')
+      top.appendChild(icon)
+      top.appendChild(code)
+      const vid = document.createElement('div')
+      vid.className = 'qlabel'
+      vid.textContent = h.last_video || 'Tidak ada video'
+      const time = document.createElement('div')
+      time.className = 'qby'
+      time.textContent = fmtDate(h.updated_at)
+      card.appendChild(top)
+      card.appendChild(vid)
+      card.appendChild(time)
+      card.onclick = function() {
+        $('codeInput').value = h.room_code
+        $('joinBtn').textContent = 'Gabung ' + h.room_code
+        toast('Kode room diisi — ketuk Gabung!')
+      }
+      box.appendChild(card)
+    })
+  })
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  const now = new Date()
+  const diff = now - d
+  if (diff < 60000) return 'Baru saja'
+  if (diff < 3600000) return Math.floor(diff/60000) + ' menit lalu'
+  if (diff < 86400000) return Math.floor(diff/3600000) + ' jam lalu'
+  return d.toLocaleDateString('id-ID', { day:'numeric', month:'short' })
+}
 /* ================= MONITOR LOGS KE SUPABASE ================= */
 let lastLogSent = 0
 let lastLoggedRoom = ''
@@ -1956,9 +2074,40 @@ $('installBtn').onclick = function(){
   else if (isIOS) toast('Safari: Share (kotak ↑) → Add to Home Screen 📲')
   else toast('Menu browser (⋮) → Install app 📲')
 }
-
+// Tampilkan history card kalau ada data
+loadRoomHistory().then(function(items) {
+  if (items.length > 0) {
+    $('historyCard').style.display = 'block'
+    renderHistory()
+  }
+})
 applyPrefs()
 refreshDetect()
+  $('saveSessBtn').onclick = async function(){
+  if (!roomCode){ toast('Masuk room dulu 🙏'); return }
+  this.textContent = '⏳'; this.disabled = true
+  await saveSessionToDB()
+  this.textContent = '💾'; this.disabled = false
+  toast('Sesi tersimpan ke cloud ✅')
+}
+$('loadSessBtn').onclick = async function(){
+  if (!roomCode){ toast('Masuk room dulu 🙏'); return }
+  this.textContent = '⏳'; this.disabled = true
+  const sess = await loadSessionFromDB(roomCode)
+  this.textContent = '📂'; this.disabled = false
+  if (!sess || !sess.player_state || !sess.player_state.src){
+    toast('Tidak ada sesi tersimpan untuk room ini')
+    return
+  }
+  const ps = sess.player_state
+  const age = clamp((Date.now() - (ps.at || Date.now())) / 1000, 0, 86400)
+  let t = ps.t || 0
+  if (ps.playing && age < 21600) t += age
+  playSource(ps.src, t, !!ps.playing, false)
+  if (sess.queue && sess.queue.length) setQueue(sess.queue)
+  addSys('📂 Sesi dimuat dari cloud — ' + (titleCache[ps.src.key] || ps.src.label || 'video'))
+  toast('Sesi dimuat ✅')
+}
 renderQueue()
 </script>
   <!-- Supabase Auth Logic -->
@@ -2065,6 +2214,42 @@ sb.auth.onAuthStateChange(function(event, session) {
 })();
 
 window.sb = sb;
+  // Edit nama profil
+const editNameInput = document.getElementById('editNameInput');
+const editNameBtn = document.getElementById('editNameBtn');
+if (editNameBtn && editNameInput) {
+  // Isi input dengan nama saat ini
+  sb.auth.getSession().then(function(res) {
+    if (res.data.session) {
+      editNameInput.value = res.data.session.user.email.split('@')[0];
+    }
+  });
+  editNameBtn.addEventListener('click', async function() {
+    const newName = editNameInput.value.trim();
+    if (!newName) { alert('Nama tidak boleh kosong'); return; }
+    editNameBtn.textContent = '⏳';
+    editNameBtn.disabled = true;
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) throw new Error('Belum login');
+      await sb.from('profiles').upsert({
+        id: session.user.id,
+        username: newName,
+        avatar_url: null
+      }, { onConflict: 'id' });
+      localStorage.setItem('nk-auth-name', newName);
+      const nameInput = document.getElementById('nameInput');
+      if (nameInput) nameInput.value = newName;
+      if (authNameEl) authNameEl.textContent = newName;
+      if (authAvatarEl) authAvatarEl.textContent = newName.charAt(0).toUpperCase();
+      alert('✅ Nama diperbarui: ' + newName);
+    } catch(e) {
+      alert('❌ Gagal: ' + e.message);
+    }
+    editNameBtn.textContent = '✏️';
+    editNameBtn.disabled = false;
+  });
+}
 </script>
 </body>
 </html>i
