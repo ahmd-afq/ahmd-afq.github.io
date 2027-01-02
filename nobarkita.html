@@ -13,24 +13,6 @@
 <title>NobarKita — Nonton Bareng</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍿</text></svg>">
 <link rel="manifest" href="manifest.json">
-<!-- Supabase SDK (Versi Global) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  // Konfigurasi
-  const SUPABASE_URL = 'https://wivwapaczvesdgcqkcmm.supabase.co';
-  
-  // ⚠️ PASTIKAN INI SUDAH DIGANTI DENGAN ANON KEY ASLI (eyJ...)
-  const SUPABASE_KEY = 'sb_publishable_GjSMwyxaQ4aLJMjukADVVA_isw-GE89'; 
-
-  // Inisialisasi Client
-  // Kita pakai window.supabase.createClient supaya pasti terdefinisi global
-  const _supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  
-  // Expose ke global scope supaya bisa dipanggil dari fungsi testDB
-  window.mySupabase = _supabase;
-  
-  console.log('🚀 Supabase siap:', SUPABASE_URL);
-</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -295,33 +277,64 @@ main{display:flex;flex-direction:column;gap:14px;padding:14px;max-width:1340px;m
   <button onclick="testDB()" style="background:#E50914; color:white; border:none; padding:8px 12px; border-radius:4px; font-size:12px; box-shadow:0 2px 5px rgba(0,0,0,0.5);">🧪 Test DB</button>
 </div>
 
-<script>
-async function testDB() {
-  const btn = document.querySelector('button[onclick="testDB()"]');
-  btn.textContent = '⏳ Loading...';
+<!-- --- KODE SUPABASE FIX TOTAL (Tempel di paling bawah sebelum </body>) --- -->
+<script type="module">
+  // 1. Import langsung dari CDN (ini cara paling modern & stabil)
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+  const SUPABASE_URL = 'https://wivwapaczvesdgcqkcmm.supabase.co';
   
-  try {
-    // Coba tulis data dummy ke tabel profiles
-    const { data, error } = await supabase
-      .from('profiles')
-      .insert([{ username: 'User_Test_' + Date.now(), avatar_url: null }])
-      .select();
+  // ⚠️ GANTI INI DENGAN KEY ASLI KAMU (eyJ...)
+  const SUPABASE_KEY = 'sb_publishable_GjSMwyxaQ4aLJMjukADVVA_isw-GE89'; 
 
-    if (error) throw error;
+  // 2. Buat Client
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    alert('✅ BERHASIL! Data masuk ke database.\nID: ' + data[0].id);
-    btn.textContent = '✅ OK';
-    btn.style.background = '#46D369';
+  // 3. Simpan ke window supaya bisa dipanggil tombol biasa
+  window.supabase = supabase;
+
+  console.log('✅ Supabase Module Loaded!');
+
+  // 4. Fungsi Test Langsung di Sini (biar tidak scope error)
+  window.testDB = async function() {
+    const btn = document.querySelector('#btn-test-db'); // Kita ganti ID biar unik
+    if(!btn) return;
     
-    // Cek console browser untuk detail
-    console.log('Data tersimpan:', data);
-  } catch (err) {
-    alert('❌ GAGAL: ' + err.message);
-    btn.textContent = '❌ Error';
-    console.error(err);
-  }
-}
+    btn.textContent = '⏳ Loading...';
+    btn.disabled = true;
+
+    try {
+      if (!SUPABASE_KEY.startsWith('eyJ')) {
+        throw new Error("Key belum diganti! Harus berawalan eyJ...");
+      }
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .insert([{ username: 'FixTest_' + Date.now(), avatar_url: null }])
+        .select();
+
+      if (error) throw error;
+
+      alert('🎉 BERHASIL TOTAL!\nData masuk ke PostgreSQL.\nID: ' + data[0].id);
+      btn.textContent = '✅ SUKSES';
+      btn.style.background = '#46D369';
+      
+    } catch (err) {
+      console.error(err);
+      alert('❌ MASIH GAGAL:\n' + err.message);
+      btn.textContent = '❌ Coba Lagi';
+      btn.disabled = false;
+    }
+  };
 </script>
+
+<!-- Tombol Test Baru (ID diganti biar tidak bentrok) -->
+<div style="position:fixed; bottom:20px; right:20px; z-index:9999;">
+  <button id="btn-test-db" onclick="testDB()" style="background:#E50914; color:white; border:none; padding:12px 16px; border-radius:8px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.6); font-size:14px;">
+    🧪 Test DB Fix
+  </button>
+</div>
+<!-- --- AKHIR KODE FIX --- -->
 
 <div id="app" class="hidden">
   <header>
