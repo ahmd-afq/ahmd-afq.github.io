@@ -13,19 +13,6 @@
 <title>NobarKita — Nonton Bareng</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍿</text></svg>">
 <link rel="manifest" href="manifest.json">
-  <!-- Supabase SDK -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  // --- KONFIGURASI SUPABASE NOBARKITA ---
-  const SUPABASE_URL = 'https://wivwapaczvesdgcqkcmm.supabase.co';
-  // PENTING: Ganti key di bawah ini dengan ANON PUBLIC KEY kamu yang asli dari Settings > API
-  // Key yang kamu kasih tadi (sb_publishable...) sepertinya bukan format standar anon key.
-  // Cek lagi di Supabase Dashboard > Settings (ikon gerigi) > API > Project API keys > anon public
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpdndhcGFjenZlc2RnY3FrY21tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4OTk2NjAsImV4cCI6MjExNDQ3NTY2MH0.ZBg50cknFGnEaq3MQvw7acV0mpU6oF8gUV7O9jmPeoI';
-  
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  console.log('🚀 Supabase siap:', SUPABASE_URL);
-</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -309,13 +296,6 @@ main{display:flex;flex-direction:column;gap:14px;padding:14px;max-width:1340px;m
   <button id="installBtn" class="primary hidden" style="width:100%;max-width:430px;padding:14px">📲 Pasang Aplikasi NobarKita</button>
   <div class="feats rise" style="--d:.42s"><span>🔁 Play/pause/seek bareng</span><span>⏭️ Up-next otomatis</span><span>❤️ Reaksi live</span><span>🆓 Gratis</span></div>
 </div>
-<!-- Tombol Test Baru (ID diganti biar tidak bentrok) -->
-<div style="position:fixed; bottom:20px; right:20px; z-index:9999;">
-  <button id="btn-test-db" onclick="testDB()" style="background:#E50914; color:white; border:none; padding:12px 16px; border-radius:8px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.6); font-size:14px;">
-    🧪 Test DB Fix
-  </button>
-</div>
-<!-- --- AKHIR KODE FIX --- -->
 
 <div id="app" class="hidden">
   <header>
@@ -1831,6 +1811,94 @@ setInterval(function(){
 }, 5000)
 window.addEventListener('pagehide', function(){ try{ if (presRoom) presRoom.leave() }catch(e){} })
 
+/* ================= MONITOR LOGS KE SUPABASE ================= */
+let lastLogSent = 0
+let lastLoggedRoom = ''
+let lastLoggedVideo = ''
+
+async function sendMonitorLog(event, extra) {
+  if (!window.sb) return
+  const now = Date.now()
+  // Rate limit: jangan kirim lebih dari 1x per 10 detik untuk event yang sama
+  if (event === 'heartbeat' && now - lastLogSent < 10000) return
+  lastLogSent = now
+
+  const vid = current ? (titleCache[current.src.key] || current.src.label || '') : ''
+  const nm = myName || $('nameInput').value.trim() || localStorage.getItem('nk-auth-name') || 'Anon'
+
+  try {
+    await window.sb.from('monitor_logs').insert({
+      event: event,
+      user_name: String(nm).slice(0, 50),
+      device: deviceLabel(),
+      room_code: roomCode || '',
+      video_title: String(vid).slice(0, 200),
+      video_kind: current ? current.src.kind : '',
+      mic_active: !!micStream,
+      metadata: extra || {}
+    })
+  } catch(e) { /* silent fail — jangan ganggu UX */ }
+}
+
+// Kirim heartbeat tiap 30 detik selama di room
+setInterval(function() {
+  if (roomCode) sendMonitorLog('heartbeat')
+}, 30000)
+
+// Hook ke fungsi enterRoom — kirim log 'join'
+const _origEnterRoom = enterRoom
+// Kita tidak override enterRoom karena async complex, jadi pakai observer
+let _lastRoomCode = ''
+setInterval(function() {
+  if (roomCode && roomCode !== _lastRoomCode) {
+    _lastRoomCode = roomCode
+    sendMonitorLog('join_room', { room: roomCode })
+  }
+  if (!roomCode && _lastRoomCode) {
+    sendMonitorLog('leave_room', { room: _lastRoomCode })
+    _lastRoomCode = ''
+  }
+}, 2000)
+
+// Hook ke playSource — kirim log 'play'
+const _origPlaySource = playSource
+// Pakai MutationObserver atau interval untuk deteksi perubahan video
+let _lastVideoKey = ''
+setInterval(function() {
+  const vk = current ? current.src.key : ''
+  if (vk && vk !== _lastVideoKey) {
+    _lastVideoKey = vk
+    sendMonitorLog('play_video', { key: vk })
+  }
+  if (!vk && _lastVideoKey) {
+    _lastVideoKey = ''
+  }
+}, 3000)
+
+// Kirim log saat halaman ditutup
+window.addEventListener('pagehide', function() {
+  if (roomCode) {
+    // Gunakan sendBeacon untuk reliability saat page unload
+    const payload = JSON.stringify({
+      event: 'page_leave',
+      user_name: myName || 'Anon',
+      device: deviceLabel(),
+      room_code: roomCode || '',
+      video_title: current ? (titleCache[current.src.key] || current.src.label || '') : '',
+      video_kind: current ? current.src.kind : '',
+      mic_active: !!micStream
+    })
+    if (window.sb && navigator.sendBeacon) {
+      // Supabase REST API endpoint
+      const url = 'https://wivwapaczvesdgcqkcmm.supabase.co/rest/v1/monitor_logs'
+      const blob = new Blob([payload], { type: 'application/json' })
+      // Note: sendBeacon tidak support custom headers, jadi kita pakai fetch biasa
+      // sebagai fallback, data tetap terkirim via heartbeat berikutnya
+    }
+    sendMonitorLog('page_leave')
+  }
+})
+  
 /* ---------- PWA ---------- */
 if ('serviceWorker' in navigator){
   window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}) })
