@@ -1788,7 +1788,8 @@ $('codeInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') $
 $('nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('createBtn').click() })
 
 const savedName = store.get('nk-name') || (store.get('nk-session') || {}).name || ''
-$('nameInput').value = savedName
+const authNameSaved = localStorage.getItem('nk-auth-name')
+$('nameInput').value = authNameSaved || savedName
 const hash = location.hash.replace('#','').toUpperCase()
 const ses0 = store.get('nk-session')
 if (/^[A-Z0-9]{6}$/.test(hash)){ $('codeInput').value = hash; $('joinBtn').textContent = 'Gabung ' + hash }
