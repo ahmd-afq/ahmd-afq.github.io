@@ -282,6 +282,30 @@ main{display:flex;flex-direction:column;gap:14px;padding:14px;max-width:1340px;m
     </div>
     <p class="note">🎬 sinkron otomatis · 💾 sesi tersimpan · 💬 chat · 🎙️ voice chat<br>ℹ️ Nama, perangkat &amp; room terlihat oleh admin pemantau.</p>
   </div>
+  
+   <!-- Auth Card -->
+  <div id="authCard" class="card rise" style="--d:.36s;display:none;">
+    <div id="authLoggedOut">
+      <label for="authEmail">🔐 Masuk dengan Email</label>
+      <input id="authEmail" type="email" placeholder="nama@email.com" autocomplete="email" style="margin-bottom:4px;">
+      <button id="authLoginBtn" class="primary" style="width:100%;margin-top:8px;padding:13px;font-size:14px;">📨 Kirim Link Login</button>
+      <p style="font-size:11px;color:var(--faint);margin:8px 0 0;line-height:1.5;">Link masuk dikirim ke email kamu. Klik link itu untuk login. Tanpa password, gratis.</p>
+    </div>
+    <div id="authLoggedIn" style="display:none;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <div id="authAvatar" style="width:38px;height:38px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;flex-shrink:0;">?</div>
+        <div style="text-align:left;min-width:0;">
+          <b id="authName" style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</b>
+          <span id="authEmailDisplay" style="font-size:11px;color:var(--faint);word-break:break-all;">—</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="authLogoutBtn" style="flex:1;padding:10px;font-size:13px;">🚪 Keluar</button>
+      </div>
+      <p style="font-size:11px;color:var(--green);margin:8px 0 0;">✅ Login aktif — nama kamu otomatis dipakai di room nobar.</p>
+    </div>
+  </div>
+  
   <button id="installBtn" class="primary hidden" style="width:100%;max-width:430px;padding:14px">📲 Pasang Aplikasi NobarKita</button>
   <div class="feats rise" style="--d:.42s"><span>🔁 Play/pause/seek bareng</span><span>⏭️ Up-next otomatis</span><span>❤️ Reaksi live</span><span>🆓 Gratis</span></div>
 </div>
@@ -1827,6 +1851,111 @@ $('installBtn').onclick = function(){
 applyPrefs()
 refreshDetect()
 renderQueue()
+</script>
+  <!-- Supabase Auth Logic -->
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+const SB_URL = 'https://wivwapaczvesdgcqkcmm.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpdndhcGFjenZlc2RnY3FrY21tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4OTk2NjAsImV4cCI6MjExNDQ3NTY2MH0.ZBg50cknFGnEaq3MQvw7acV0mpU6oF8gUV7O9jmPeoI';
+const sb = createClient(SB_URL, SB_KEY);
+
+const authCard = document.getElementById('authCard');
+const authEmail = document.getElementById('authEmail');
+const authLoginBtn = document.getElementById('authLoginBtn');
+const authLoggedOut = document.getElementById('authLoggedOut');
+const authLoggedIn = document.getElementById('authLoggedIn');
+const authNameEl = document.getElementById('authName');
+const authEmailEl = document.getElementById('authEmailDisplay');
+const authAvatarEl = document.getElementById('authAvatar');
+const authLogoutBtn = document.getElementById('authLogoutBtn');
+
+if (authCard) authCard.style.display = 'block';
+
+function showLoggedIn(user) {
+  if (!authLoggedOut || !authLoggedIn) return;
+  authLoggedOut.style.display = 'none';
+  authLoggedIn.style.display = 'block';
+  const email = user.email || 'user';
+  const name = email.split('@')[0];
+  if (authNameEl) authNameEl.textContent = name;
+  if (authEmailEl) authEmailEl.textContent = email;
+  if (authAvatarEl) authAvatarEl.textContent = name.charAt(0).toUpperCase();
+  localStorage.setItem('nk-auth-name', name);
+  localStorage.setItem('nk-auth-email', email);
+  const nameInput = document.getElementById('nameInput');
+  if (nameInput) nameInput.value = name;
+  upsertProfile(user.id, name);
+}
+
+function showLoggedOut() {
+  if (!authLoggedOut || !authLoggedIn) return;
+  authLoggedOut.style.display = 'block';
+  authLoggedIn.style.display = 'none';
+  localStorage.removeItem('nk-auth-name');
+  localStorage.removeItem('nk-auth-email');
+}
+
+async function upsertProfile(userId, username) {
+  try {
+    await sb.from('profiles').upsert({
+      id: userId,
+      username: username,
+      avatar_url: null
+    }, { onConflict: 'id' });
+  } catch(e) { console.log('Profile upsert:', e.message); }
+}
+
+if (authLoginBtn) {
+  authLoginBtn.addEventListener('click', async function() {
+    const email = authEmail.value.trim();
+    if (!email || !email.includes('@')) {
+      alert('Masukkan email yang valid 🙏');
+      return;
+    }
+    authLoginBtn.textContent = '⏳ Mengirim...';
+    authLoginBtn.disabled = true;
+    try {
+      const { error } = await sb.auth.signInWithOtp({
+        email: email,
+        options: {
+          emailRedirectTo: window.location.href.split('#')[0]
+        }
+      });
+      if (error) throw error;
+      alert('📨 Link login dikirim ke ' + email + '\n\nCek inbox atau folder Spam, lalu klik linknya.');
+      authEmail.value = '';
+    } catch(err) {
+      alert('❌ Gagal: ' + err.message);
+    }
+    authLoginBtn.textContent = '📨 Kirim Link Login';
+    authLoginBtn.disabled = false;
+  });
+}
+
+if (authLogoutBtn) {
+  authLogoutBtn.addEventListener('click', async function() {
+    await sb.auth.signOut();
+    showLoggedOut();
+    toast('Berhasil keluar 👋');
+  });
+}
+
+sb.auth.onAuthStateChange(function(event, session) {
+  if (event === 'SIGNED_IN' && session) {
+    showLoggedIn(session.user);
+  } else if (event === 'SIGNED_OUT') {
+    showLoggedOut();
+  }
+});
+
+(async function() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) showLoggedIn(session.user);
+  else showLoggedOut();
+})();
+
+window.sb = sb;
 </script>
 </body>
 </html>i
