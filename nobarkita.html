@@ -454,6 +454,20 @@ main{display:flex;flex-direction:column;gap:14px;padding:14px;max-width:1340px;m
 <script type="module">
 import {joinRoom} from 'https://esm.run/trystero@0.27.0'
 
+  /* === SAFETY NET: Tangkap error supaya tombol tetap jalan === */
+window.onerror = function(msg, src, line, col, err) {
+  console.error('GLOBAL ERROR:', msg, 'line:', line);
+  const toast = document.getElementById('toast');
+  if (toast) {
+    toast.textContent = '⚠️ Error: ' + String(msg).slice(0, 80);
+    toast.classList.remove('hidden');
+    setTimeout(function(){ toast.classList.add('hidden') }, 5000);
+  }
+};
+window.addEventListener('unhandledrejection', function(e) {
+  console.error('UNHANDLED PROMISE:', e.reason);
+});
+  
 const RELAY_URL = ''
 const PRES_APP = 'nobar-kita/presence-v1'
 const PRES_ROOM = 'nk-lobby-7f3k9q'
@@ -1779,11 +1793,27 @@ $('resumeDismiss').onclick = function(){
   $('resumeCard').classList.add('hidden')
   toast('Sesi tersimpan dihapus')
 }
-$('createBtn').onclick = function(){ enterRoom(kodeBaru()) }
+$('createBtn').onclick = function(){
+  try {
+    const code = kodeBaru()
+    console.log('🔨 Membuat room:', code)
+    enterRoom(code)
+  } catch(e) {
+    console.error('Create room error:', e)
+    alert('Gagal membuat room: ' + e.message)
+  }
+}
 $('joinBtn').onclick = function(){
-  const k = $('codeInput').value.trim().toUpperCase()
-  if (!/^[A-Z0-9]{6}$/.test(k)){ toast('Kode room harus 6 huruf/angka 🙏'); return }
-  enterRoom(k)
+  try {
+    const k = $('codeInput').value.trim().toUpperCase()
+    if (!/^[A-Z0-9]{6}$/.test(k)){ toast('Kode room harus 6 huruf/angka 🙏'); return }
+    console.log('🚪 Gabung room:', k)
+    enterRoom(k)
+  } catch(e) {
+    console.error('Join room error:', e)
+    alert('Gagal gabung room: ' + e.message)
+  }
+}
 }
 $('codeInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('joinBtn').click() })
 $('nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('createBtn').click() })
